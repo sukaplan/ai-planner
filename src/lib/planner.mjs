@@ -1,3 +1,4 @@
+import { repeatingPlan } from './repeating.mjs'
 export const pad = (n) => String(n).padStart(2, '0')
 export const key = (d) =>
   [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-')
@@ -620,6 +621,8 @@ function jobPlan(text) {
 }
 
 export function localPlan(s) {
+  const repeating = repeatingPlan(s)
+  if (repeating) return repeating
   const clean = s
     .trim()
     .replace(

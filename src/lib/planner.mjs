@@ -355,10 +355,56 @@ export function parseEvent(input, base, dateSelected = false) {
   return { title: title || input, time: clock.time, day: when.day }
 }
 
-export const support = (s) =>
-  /doom\s?scroll|stop scrolling|skin picking|pick(?:ing|ed)? (?:at )?my (?:skin|face|acne)|spiral|ruminat|unlucky|nothing (?:good|works)|wasting my life|overwhelm|i(?:['’]?m| am) stuck|i feel |overthink|switch off|can['’]?t (?:focus|stop thinking|get started)|need a break|mind is racing/i.test(
-    s,
-  )
+// Match a request for help, not a goal that happens to mention a topic.
+const helpCues = [
+  [
+    'break',
+    /\b(?:doom ?scroll(?:ing)?|(?:keep|stop) scrolling|stop picking (?:at )?(?:my )?(?:skin|face|acne)|skin picking|pick(?:ing|ed)? (?:at )?my (?:skin|face|acne)|(?:keep|stop) checking my phone|on autopilot|switch off|need a break)\b/,
+  ],
+  [
+    'rumination',
+    /\b(?:spiral(?:ing|ling)?|ruminat(?:e|ing|ion)|unlucky|nothing (?:good|works|ever goes right)|wasting my life|overthink(?:ing)?|can'?t stop thinking|mind is racing|thoughts keep looping)\b/,
+  ],
+  [
+    'energy',
+    /\b(?:exhausted|drained|tired|burnt out|burned out|(?:no|low|low on|out of) energy|don'?t have (?:the )?energy)\b/,
+  ],
+  [
+    'overwhelm',
+    /\b(?:overwhelm(?:ed|ing)?|too much (?:to do|on my plate)|too many tasks|everything feels (?:like )?too much)\b/,
+  ],
+  [
+    'focus',
+    /\b(?:can'?t (?:stay focused|focus|concentrate)|distracted|losing focus|mind keeps wandering|help me focus)\b/,
+  ],
+  [
+    'motivation',
+    /\b(?:unmotivated|(?:no|low|lost(?: my)?|need) motivation|can'?t get motivated|not motivated|don'?t feel like (?:starting|doing anything))\b/,
+  ],
+  [
+    'stuck',
+    /\b(?:stuck|can'?t (?:get started|start)|don'?t know where to (?:start|begin)|procrastinating)\b/,
+  ],
+]
+
+export function supportMode(s) {
+  const text = s.trim().toLowerCase().replaceAll('’', "'").replace(/\s+/g, ' ')
+  if (
+    /^(?:i(?:'m|'ve|m| am| feel| keep| can'?t| picked| need| have| don'?t| lost| want to (?:switch off|stop (?:scrolling|picking|doom ?scrolling|overthinking)))|my|nothing|help me|everything)\b/.test(
+      text,
+    ) ||
+    /^(?:stuck|overwhelmed|low energy|unmotivated|need a break|switch off|doom ?scrolling|skin picking|ruminating|overthinking|can'?t focus)[.!?]*$/.test(
+      text,
+    )
+  ) {
+    for (const [mode, cue] of helpCues) {
+      if (cue.test(text)) return mode
+    }
+  }
+  return returnIntent(text) ? 'restart' : ''
+}
+
+export const support = (s) => Boolean(supportMode(s))
 export const jobApplication =
   /\b(?:apply(?:ing)?\b.{0,40}\b(?:jobs?|positions?|roles?)|job (?:applications?|search|hunt(?:ing)?)|(?:look(?:ing)? for|find) (?:a |new )?jobs?)\b/i
 export const returnIntent = (s) =>
@@ -366,7 +412,7 @@ export const returnIntent = (s) =>
     jobApplication.test(s) &&
     /\b(?:get|go) back (?:to|into) applying\b/i.test(s)
   ) &&
-  /haven['’]?t|have not (?:done|been)|fell (?:off|behind)|restart|get back (?:on|to|into)|start (?:again|over)|been (?:a |two |three |\d+ )?(?:week|month)|out of (?:the |my )?routine|missed .*week|back on track|lost (?:my )?(?:momentum|routine)|off track|pick (?:it |this )?back up/i.test(
+  /haven['’]?t|have not (?:done|been)|(?:fell|fallen) (?:off|behind)|restart|get back (?:on|to|into)|start (?:again|over)|been (?:a |two |three |\d+ )?(?:week|month)|out of (?:the |my )?routine|missed .*week|back on track|lost (?:my )?(?:momentum|routine)|off track|pick (?:it |this )?back up/i.test(
     s,
   )
 export const progress = (s) =>

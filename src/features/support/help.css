@@ -1,0 +1,200 @@
+.help-heading,
+.guide-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.help .help-heading h3 {
+  margin: 0;
+}
+
+.help .help-heading button {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 10px;
+  margin-right: -10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--dry-sage);
+}
+
+.help.panel .help-link {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  min-height: 56px;
+}
+
+.help.panel .help-link > svg:first-child {
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: var(--sage);
+  color: var(--ink);
+  border-radius: 50%;
+}
+
+.help-link > svg:last-child {
+  margin-left: auto;
+}
+
+.help-guide {
+  width: min(100%, 660px);
+  margin: 0 auto;
+  padding-bottom: 32px;
+}
+
+.guide-nav {
+  margin-bottom: 14px;
+}
+
+.guide-nav button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.guide-paper {
+  padding: clamp(20px, 5vw, 44px);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(155deg, var(--sage), transparent 190px), var(--surface);
+  box-shadow:
+    0 4px 0 -1px var(--surface),
+    0 4px 0 var(--line);
+  overflow-wrap: anywhere;
+}
+
+.guide-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+
+.guide-kicker > svg {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  color: var(--surface);
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.guide-paper h1 {
+  font-size: clamp(1.7rem, 5vw, 2.45rem);
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.guide-paper p {
+  line-height: 1.55;
+  margin: 12px 0 0;
+}
+
+.guide-options {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.guide-options button:not(.primary) {
+  justify-content: space-between;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  line-height: 1.4;
+  padding: 13px 16px;
+  min-height: 54px;
+}
+
+.guide-options
+  button:not(.primary):is(:hover, :focus-visible, [aria-pressed='true']) {
+  background: var(--sage);
+  border-color: var(--olive);
+  color: var(--ink);
+}
+
+.guide-options button > svg:last-child {
+  margin-left: auto;
+}
+
+.guide-paper details {
+  border-top: 1px solid var(--line);
+  margin-top: 22px;
+  padding-top: 8px;
+  font-size: 0.94rem;
+}
+
+.guide-paper summary {
+  cursor: pointer;
+  line-height: 1.45;
+  font-weight: 600;
+  padding: 12px 0;
+}
+
+.guide-paper details p {
+  margin: 0 0 8px;
+}
+
+.guide-paper a {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.guide-paper label {
+  display: block;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.guide-paper textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+  min-height: 88px;
+  resize: vertical;
+  font-weight: 400;
+  line-height: 1.45;
+  font-size: 16px;
+}
+
+.guide-paper .primary {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  margin-top: 20px;
+}
+
+@media (max-width: 520px) {
+  .guide-nav {
+    margin-bottom: 8px;
+  }
+
+  .guide-paper {
+    border-radius: 17px;
+  }
+
+  .guide-options {
+    margin-top: 18px;
+    gap: 8px;
+  }
+
+  .guide-options button:not(.primary) {
+    min-height: 50px;
+    padding: 11px 12px;
+  }
+}

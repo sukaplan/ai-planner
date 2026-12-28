@@ -22,6 +22,8 @@ import { activities } from '../../lib/routine.mjs'
 import { tasksOn } from '../../lib/schedule.mjs'
 import { aiMessage, requestPlan, replaceable } from '../../services/ai.mjs'
 import './daybook.css'
+import { planningDates } from '../../lib/planningDates.mjs'
+import { today } from '../../lib/dates.mjs'
 
 const presets = [
   ['Health', 'Weekly workouts', Dumbbell, 'Weekly workouts'],
@@ -123,7 +125,7 @@ const languageSessions = {
 export function Prepare({
   preset,
   day,
-  window: period,
+  window: selectedPeriod,
   onCancel,
   onSave,
   small,
@@ -131,6 +133,8 @@ export function Prepare({
   ai,
   onUsage,
 }) {
+  const dates = planningDates(day, selectedPeriod, today())
+  const period = dates.window
   const choices = localPlan(preset.title)
   const isLanguage = preset.category === 'Learning'
   const [language, setLanguage] = useState('')
@@ -156,7 +160,7 @@ export function Prepare({
     }))
   const [cadence, set] = useState(period ? 'selected' : 'spread')
   const Icon = preset.Icon
-  const start = day
+  const start = dates.day
   const canGenerate = available && !draft && !error
   const auto = ai && canGenerate
   const invalid = !title.trim() || steps.some((s) => !s.text.trim())
@@ -208,6 +212,7 @@ export function Prepare({
       start,
     )
     result.category = preset.category
+    result.startedOn = dates.startedOn
     result.ai = generated
     if (error) result.aiError = error
     result.done = steps.map(() => false)
@@ -235,6 +240,7 @@ export function Prepare({
           {preset.category}
         </div>
         <h1>Plan your goal</h1>
+        {dates.startedOn && <p>Started {fmt(dates.startedOn)}. New tasks begin {fmt(start)}.</p>}
         {isLanguage && (
           <div className="prep-language">
             <label>

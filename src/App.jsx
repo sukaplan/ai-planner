@@ -2,6 +2,7 @@ import Diagnostics from './features/profile/Diagnostics.jsx'
 import { recordClient, clearClientLogs } from './services/clientLog.mjs'
 import { requestJSON } from './services/apiClient.mjs'
 import React, { useEffect, useState, useRef } from 'react'
+import { planningDates } from './lib/planningDates.mjs'
 import {
   Sun,
   CalendarDays,
@@ -143,8 +144,9 @@ export default function App() {
     if (p.category === 'Health')
       setWorkout({
         text: p.title,
-        start: periodDraft ? firstDay(periodDraft, now) : day,
-        end: periodDraft?.end,
+        start: planningDates(day, periodDraft, now).day,
+        end: planningDates(day, periodDraft, now).window?.end,
+        startedOn: planningDates(day, periodDraft, now).startedOn,
         fromPreset: true,
       })
     else setPreset(p)
@@ -390,6 +392,7 @@ export default function App() {
       id: old?.id || a.id,
       reminder: old?.reminder || false,
       ai,
+      startedOn: old?.startedOn || workout.startedOn,
     })
     if (old?.adjustments) a.adjustments = old.adjustments
     if (week.end) a.window = { kind: 'range', day: week.start, end: week.end }
@@ -480,7 +483,8 @@ export default function App() {
       !support(s) &&
       !/(haven.t|missed|fell off|stopped|last week|been weeks)/i.test(s)
     ) {
-      setWorkout({ text: s, start: when, end: selected?.end })
+      const dates = planningDates(when, selected, now)
+      setWorkout({ text: s, start: dates.day, end: dates.window?.end, startedOn: dates.startedOn })
       window.scrollTo(0, 0)
       return
     }
@@ -528,6 +532,9 @@ export default function App() {
     await addPlan(s, when, selected, db.ai)
   }
   async function addPlan(s, when, selected, useAI) {
+    const dates = planningDates(when, selected, today())
+    when = dates.day
+    selected = dates.window
     type('')
     planFor(null)
     const local = localPlan(s)
@@ -547,6 +554,7 @@ export default function App() {
     }
     const used = plan.tokens || 0
     const created = goal(plan.title, plan.steps, when)
+    created.startedOn = dates.startedOn
     if (selected) created.window = selected
     else if (when !== now)
       created.window = { day: when, end: when, kind: 'day' }
@@ -1180,15 +1188,17 @@ export default function App() {
               onCancel={close}
               onSave={(v) => {
                 const when = firstDay(v, now)
+                const dates = planningDates(when, v, now)
                 update(g, {
-                  window: v,
-                  day: when,
+                  window: dates.window,
+                  day: dates.day,
+                  startedOn: dates.startedOn || g.startedOn,
                   scheduled: undefined,
                   skips: 0,
                 })
-                setDay(when)
+                setDay(dates.day)
                 close()
-                notify('Plan updated · ' + labelWindow(v))
+                notify('Plan updated · ' + labelWindow(dates.window))
               }}
             />
           )}
@@ -1358,6 +1368,7 @@ export default function App() {
                   <ChevronDown />
                 </button>
               )}
+              {g.startedOn && <p>Started {fmt(g.startedOn, { dateStyle: 'medium' })}</p>}
               {g.done.includes(false) && (
                 <button className="option" onClick={() => openGoal(g, 'stuck')}>
                   <Sparkles />

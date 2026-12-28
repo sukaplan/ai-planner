@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: yougently-planner
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: unset OPENAI_API_KEY && npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.3"

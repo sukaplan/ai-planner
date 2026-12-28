@@ -1,0 +1,56 @@
+name: Planner AI
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Sync the key to the configured Render service and deploy main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: planner-ai-production
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  configure:
+    needs: verify
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify model access without generating a plan
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PLANNER_MODEL: ${{ vars.PLANNER_MODEL }}
+        run: node scripts/check-ai.mjs
+      - name: Configure Render and deploy the verified commit
+        if: inputs.deploy
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PLANNER_MODEL: ${{ vars.PLANNER_MODEL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+        run: node scripts/deploy-render.mjs

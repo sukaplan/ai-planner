@@ -27,34 +27,34 @@ function Summit() {
       fill="none"
       className="pg-art"
     >
-      <g stroke="#dde5b6" strokeWidth="1.6" strokeLinecap="round">
+      <g stroke="#bcbd8b" strokeWidth="1.6" strokeLinecap="round">
         <path d="M95 93q8-1 13 5q5-8 12-10m15-26q8 0 12 6q2-7 12-9M336 61q9-2 12 6q6-9 13-9" />
         <path d="M22 161q73-45 110-31m219-11q57-33 96-22" opacity=".4" />
       </g>
-      <circle cx="274" cy="112" r="66" fill="#dde5b6" />
-      <g stroke="#dde5b6" strokeWidth="2.1" strokeLinecap="round">
+      <circle cx="274" cy="112" r="66" fill="#bcbd8b" />
+      <g stroke="#bcbd8b" strokeWidth="2.1" strokeLinecap="round">
         <path d="M204 87l-10-3m18-13-15-10m26-2-5-6m20-7-9-13m26 7-2-10m42 12 5-15m14 24 3-7m13 15 12-13m-1 24 4-2m5 13 11-4" />
       </g>
-      <path fill="#adc178" d="M0 219Q98 146 164 143T329 121T450 83v137H0" />
+      <path fill="#717744" d="M0 219Q98 146 164 143T329 121T450 83v137H0" />
       <path
-        fill="#adc178"
+        fill="#717744"
         d="M50 220Q147 187 201 128Q270 57 323 105T450 161v59Z"
       />
-      <path fill="#6c584c" d="M0 220Q93 143 198 160T450 110V220Z" />
-      <path fill="#6c584c" d="M144 220Q258 158 326 146T450 142v78Z" />
+      <path fill="#373d20" d="M0 220Q93 143 198 160T450 110V220Z" />
+      <path fill="#373d20" d="M144 220Q258 158 326 146T450 142v78Z" />
       <path
         d="M282 88C284 77 282 48 280 20"
-        stroke="#f0ead2"
+        stroke="#eff1ed"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <path
         d="M281 21C303 29 310 7 333 17L326 28L337 35C314 26 306 47 282 40Z"
-        fill="#f0ead2"
+        fill="#eff1ed"
       />
       <path
         d="M282 93C218 112 336 128 245 156S244 198 210 220"
-        stroke="#f0ead2"
+        stroke="#eff1ed"
         strokeWidth="2.8"
         strokeLinecap="round"
         strokeDasharray="3 8"
@@ -69,7 +69,7 @@ function Summit() {
         <path
           key={x}
           transform={'translate(' + x + ',' + y + ') scale(' + s + ')'}
-          fill="#6c584c"
+          fill="#373d20"
           d="M0-82L-12-53H-7L-19-32H-11L-23-8H-3V3H3V-8H23L11-32H19L7-53H12Z"
         />
       ))}

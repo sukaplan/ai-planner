@@ -6,7 +6,7 @@
   gap: 6px;
 }
 .when-tabs {
-  background: #f0ead2;
+  background: var(--paper);
   padding: 4px;
   border-radius: 24px;
   margin-bottom: 18px;
@@ -23,8 +23,8 @@
 }
 .when-tabs button[aria-pressed='true'] {
   color: var(--red);
-  background: #faf8ef;
-  box-shadow: 0 2px 6px #6c584c13;
+  background: var(--surface);
+  box-shadow: 0 2px 6px #373d2013;
   font-weight: 650;
 }
 .when-edges {
@@ -47,9 +47,9 @@
   letter-spacing: 0.1em;
 }
 .when-edges button[aria-pressed='true'] {
-  border-color: #a98467;
+  border-color: var(--muted);
   color: var(--red);
-  background: #faf8ef;
+  background: var(--surface);
 }
 .when-nav select {
   margin-top: 0;

@@ -1,7 +1,7 @@
 .progress-view {
-  --pg-ink: #6c584c;
-  --pg-paper: #f0ead2;
-  --pg-muted: #6c584c;
+  --pg-ink: var(--ink);
+  --pg-paper: var(--paper);
+  --pg-muted: var(--ink);
   padding: 40px 0 52px;
   color: var(--pg-ink);
 }
@@ -11,8 +11,8 @@
 }
 .pg-level {
   border-radius: 24px;
-  color: #f0ead2;
-  background: #6c584c url('/grain.svg');
+  color: var(--paper);
+  background: var(--ink) url('/grain.svg');
   position: relative;
   overflow: hidden;
 }
@@ -50,7 +50,7 @@
 }
 .pg-rank strong {
   gap: 6px;
-  color: #dde5b6;
+  color: var(--sage);
   font-weight: 600;
   font-size: 20px;
 }
@@ -59,7 +59,7 @@
 }
 .pg-meter {
   display: block;
-  background: #faf8ef3b;
+  background: #fafbf93b;
   border-radius: 12px;
   overflow: hidden;
   height: 10px;
@@ -69,12 +69,12 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #dde5b6;
+  background: var(--sage);
   transition: width 0.2s;
 }
 .pg-next {
   font-size: 14px;
-  color: #f0ead2;
+  color: var(--paper);
 }
 .pg-counts {
   gap: 24px;
@@ -113,8 +113,8 @@
 }
 .pg-badge,
 .pg-goals {
-  background: #faf8ef;
-  border: 1px solid #f0ead2;
+  background: var(--surface);
+  border: 1px solid var(--paper);
   border-radius: 19px;
 }
 .pg-badge {
@@ -146,8 +146,8 @@
 .pg-stamp {
   width: 57px;
   height: 57px;
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
   outline: 1px dashed currentColor;
   outline-offset: -5px;
   position: relative;
@@ -161,10 +161,10 @@
   position: absolute;
   bottom: -2px;
   right: -1px;
-  background: #f0ead2;
+  background: var(--paper);
   width: 21px;
   height: 21px;
-  border: 2px solid #faf8ef;
+  border: 2px solid var(--surface);
 }
 .pg-stamp span .lucide {
   width: 11px;
@@ -172,16 +172,16 @@
   stroke-width: 2.5;
 }
 .pg-badge[data-earned='true'] .pg-stamp {
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .pg-badge[data-earned='true']:nth-child(3n + 2) .pg-stamp {
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .pg-badge[data-earned='true']:nth-child(3n) .pg-stamp {
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .pg-badge[data-earned='true'] .pg-stamp span {
   color: white;
@@ -198,7 +198,7 @@
   justify-content: flex-start;
 }
 .pg-goal + .pg-goal {
-  border-top: 1px solid #dde5b6;
+  border-top: 1px solid var(--sage);
   border-radius: 0;
 }
 .progress-view .pg-goal:hover {
@@ -212,12 +212,12 @@
 .pg-mark {
   width: 37px;
   height: 37px;
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .pg-goal[data-finished='true'] .pg-mark {
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .pg-score {
   width: 33%;
@@ -231,13 +231,13 @@
   color: var(--pg-ink);
 }
 .pg-score .pg-meter {
-  background: #dde5b6;
+  background: var(--sage);
   margin: 0;
   grid-column: 1/-1;
   height: 7px;
 }
 .pg-score .pg-meter > span {
-  background: #6c584c;
+  background: var(--ink);
 }
 .pg-goal > .lucide {
   width: 17px;

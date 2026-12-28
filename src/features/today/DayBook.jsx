@@ -31,17 +31,30 @@ const presets = [
   ['Creativity', 'Practice drawing', Palette, 'Practice drawing'],
   ['Finances', 'Plan a monthly budget', Wallet, 'Monthly budget'],
 ]
-export function Shortcuts({ priorities = [], start, disabled }) {
-  const order = presets
-    .slice()
-    .sort(
-      ([a], [b]) =>
-        Number(priorities.includes(b)) - Number(priorities.includes(a)),
-    )
+export function Shortcuts({ priorities = [], expanded, onExpand, start, disabled }) {
+  const selected = [...new Set(priorities)]
+    .map((area) => presets.find(([category]) => category === area))
+    .filter(Boolean)
+  const others = presets.filter((preset) => !selected.includes(preset))
+  const canExpand = selected.length > 0 && others.length > 0
+  const order = canExpand && !expanded ? selected : [...selected, ...others]
   return (
     <section className="starters-box">
-      <h2>Quick start</h2>
-      <div className="quick-grid">
+      <div className="between">
+        <h2>Quick start</h2>
+        {canExpand && (
+          <button
+            className="quick-toggle"
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="quick-starts"
+            onClick={() => onExpand(!expanded)}
+          >
+            {expanded ? 'My picks' : 'Show all'}
+          </button>
+        )}
+      </div>
+      <div className="quick-grid" id="quick-starts">
         {order.map(([category, title, Icon, label]) => (
           <button
             key={title}
@@ -50,7 +63,7 @@ export function Shortcuts({ priorities = [], start, disabled }) {
             disabled={disabled}
             onClick={() => start({ category, title, Icon })}
           >
-            <span className={'tile-art cat-' + category}>
+            <span className="tile-art">
               <Icon />
             </span>
             {label}

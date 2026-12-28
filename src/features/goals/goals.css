@@ -51,7 +51,7 @@
 .workline small,
 .actionText small {
   display: block;
-  color: #6c584c;
+  color: var(--ink);
   font-size: 14px;
   margin-top: 3px;
   line-height: 1.4;
@@ -78,12 +78,12 @@
   height: 36px;
   border-radius: 50%;
   padding: 0;
-  background: #f0ead2;
+  background: var(--paper);
   flex: none;
 }
 .counter button {
-  background: #faf8ef;
-  border: 1px solid #f0ead2;
+  background: var(--surface);
+  border: 1px solid var(--paper);
 }
 .counter button:hover {
   background: var(--rose);
@@ -100,12 +100,12 @@
   height: 45px;
 }
 .m1 {
-  background: #dde5b6;
-  color: #6c584c;
+  background: var(--sage);
+  color: var(--ink);
 }
 .m2 {
-  background: #f0ead2;
-  color: #6c584c;
+  background: var(--paper);
+  color: var(--ink);
 }
 .summary {
   font-size: 14px;
@@ -117,14 +117,14 @@
 }
 .office button {
   flex: 1;
-  background: #faf8ef;
-  border: 1px solid #f0ead2;
+  background: var(--surface);
+  border: 1px solid var(--paper);
   padding: 12px 0;
   font-size: 14px;
 }
 .office button[aria-pressed='true'] {
-  background: #f0ead2;
-  border-color: #a98467;
+  background: var(--paper);
+  border-color: var(--muted);
   color: var(--red);
 }
 .exact-time {
@@ -153,9 +153,9 @@
 }
 .goal-paper {
   position: relative;
-  border-color: #f0ead2;
+  border-color: var(--paper);
   margin: 26px 0;
-  background: linear-gradient(180deg, #f0ead2, #faf8ef 170px);
+  background: linear-gradient(180deg, var(--paper), var(--surface) 170px);
   padding: 17px 27px 10px;
   overflow-wrap: anywhere;
 }
@@ -166,7 +166,7 @@
 }
 .meter {
   font-size: 13px;
-  color: #6c584c;
+  color: var(--ink);
   gap: 10px;
   font-variant-numeric: tabular-nums;
 }
@@ -177,7 +177,7 @@
 .meter .rail {
   height: 8px;
   border-radius: 12px;
-  background: #f0ead2;
+  background: var(--paper);
   flex: 1;
   overflow: hidden;
   min-width: 36px;
@@ -185,7 +185,7 @@
 .rail span {
   display: block;
   height: 100%;
-  background: #6c584c;
+  background: var(--ink);
   border-radius: 12px;
   transition: width 0.4s;
 }
@@ -193,7 +193,7 @@
   margin: 17px 0 0;
 }
 .checkline {
-  border-top: 1px solid #f0ead2;
+  border-top: 1px solid var(--paper);
   gap: 6px;
 }
 .checkline label {
@@ -216,17 +216,17 @@
   cursor: pointer;
 }
 .tick {
-  border: 1.5px solid #a98467;
+  border: 1.5px solid var(--muted);
   display: grid;
   place-items: center;
   width: 23px;
   height: 23px;
   border-radius: 8px;
   flex: none;
-  background: #faf8ef;
+  background: var(--surface);
 }
 .checkline input:focus-visible + .tick {
-  outline: 2px solid #6c584c;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 .actionText small {
@@ -239,7 +239,7 @@
 }
 .estimate {
   margin-left: auto;
-  color: #6c584c;
+  color: var(--ink);
   white-space: nowrap;
   font-size: 13px;
 }
@@ -253,7 +253,7 @@
   stroke-width: 3px;
 }
 .achieved .estimate .lucide {
-  color: #6c584c;
+  color: var(--ink);
   width: 19px;
   animation: win 0.45s ease-out;
 }
@@ -274,11 +274,11 @@
   }
 }
 .achieved .actionText {
-  color: #6c584c;
+  color: var(--ink);
 }
 .celebrate,
 .recovery {
-  background: #f0ead2;
+  background: var(--paper);
   color: var(--red);
   border-radius: 14px;
   padding: 13px;
@@ -289,7 +289,7 @@
   justify-content: space-between;
 }
 .goal-links {
-  border-top: 1px solid #f0ead2;
+  border-top: 1px solid var(--paper);
   justify-content: space-between;
   gap: 4px;
   padding-top: 5px;

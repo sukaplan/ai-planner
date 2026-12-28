@@ -44,7 +44,7 @@ export const areas = [
   ],
 ]
 const pages = [
-  ['What would you', 'like to focus on?', 'Choose as many as you like.', areas],
+  ['What would you', 'like to focus on?', 'Your picks appear in Quick start on Today.', areas],
   [
     'How do you like',
     'to begin?',
@@ -129,7 +129,7 @@ function Notebook() {
         <div className="pages-edge" />
         <div className="ribbon" />
         <div className="book-tabs">
-          {['#dde5b6', '#adc178', '#adc178', '#dde5b6'].map((c) => (
+          {['#bcbd8b', '#717744', '#717744', '#bcbd8b'].map((c) => (
             <i key={c} style={{ backgroundColor: c }} />
           ))}
         </div>

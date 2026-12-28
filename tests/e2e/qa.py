@@ -588,7 +588,14 @@ def upgrade(page):
     for label in ["Learning","Continue","A small start","Continue","Switching off","Save profile"]:
         button(page,label).click()
     expect(page.locator(".help button").first).to_contain_text("Switch off")
-    capture(page,"Practice Spanish for two weeks")
+    previous_count = len(storage(page)["goals"])
+    capture(page, "Practice Spanish for two weeks")
+    if page.locator("dialog[open]").count():
+        button(page, "Keep it local").click()
+    page.wait_for_function(
+        "count => JSON.parse(localStorage.getItem('goodenough-v1')).goals.length === count + 1",
+        arg=previous_count,
+    )
     expect(page.get_by_role("checkbox").first).to_be_visible()
     assert storage(page)["preference"] == "small"
     period=storage(page)["goals"][0]["window"]

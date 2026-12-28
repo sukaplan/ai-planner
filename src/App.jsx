@@ -1028,6 +1028,7 @@ export default function App() {
                 <label>
                   Step size for new goals
                   <select
+                    aria-describedby="step-size-help"
                     value={db.preference || ''}
                     onChange={(e) => patch({ preference: e.target.value })}
                   >
@@ -1036,9 +1037,12 @@ export default function App() {
                     <option value="full">Full step</option>
                   </select>
                 </label>
-                <p>
-                  Adaptive mode compares small and full steps by time of day
-                  using up to 24 recent check-offs. Examples don’t train it.
+                <p id="step-size-help" aria-live="polite">
+                  {db.preference === 'small'
+                    ? 'New goals start with a shorter first step when possible.'
+                    : db.preference === 'full'
+                      ? 'New goals start with the full first step, whatever the time of day.'
+                      : 'Adaptive mode compares small and full steps by time of day using up to 24 recent check-offs. Examples don’t train it.'}
                 </p>
                 <button className="option" onClick={() => show('memory')}>
                   <RotateCcw />

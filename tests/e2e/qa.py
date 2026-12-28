@@ -258,6 +258,20 @@ def workflows(page):
 
     # Make sure resetting behavioral memory preserves personal progress.
     button(page, "Me").click()
+    size = page.get_by_role("combobox", name="Step size for new goals")
+    help_text = page.locator("#step-size-help")
+    for value, description in [
+        ("small", "a shorter first step"),
+        ("", "Adaptive mode compares"),
+        ("full", "the full first step"),
+    ]:
+        size.select_option(value=value)
+        expect(help_text).to_contain_text(description)
+        expect(size).to_have_value(value)
+    page.reload()
+    tab(page, "Me")
+    expect(size).to_have_value("full")
+    expect(help_text).to_contain_text("the full first step")
     button(page, "Reset behavioral memory").click()
     button(modal(page), "Reset memory").click()
     expect(page.get_by_text("No step history yet.")).to_be_visible()

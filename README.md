@@ -1,6 +1,31 @@
 # Yougently
 
-Use Node.js 24. The prebuilt download runs with `npm run local` at http://127.0.0.1:3000. Install the optional push dependency with `npm ci --omit=dev` to enable workout reminders. To work on the source, install with `npm ci` and run `npm run build`. Rebuild after editing the UI. `npm start` runs the server on all interfaces for a private cloud preview. The single-user server has no built-in login. Keep it behind private access.
+Use Node.js 24. Run these commands from the repository root.
+
+```sh
+npm ci
+npm run build
+npm run local
+```
+
+Open http://127.0.0.1:3000. Rebuild after editing the UI. `npm start` listens on all interfaces for a private cloud preview. The single-user server has no built-in login. Keep it behind private access.
+
+## Project layout
+
+| Path | What belongs here |
+| --- | --- |
+| `src/main.jsx` | React startup and runtime error reporting |
+| `src/App.jsx` | Shared planner state, navigation, and screen composition |
+| `src/features/` | Today, calendar, goals, progress, profile, and support, with styles beside the components |
+| `src/components/` | Shared UI such as the dialog sheet and illustrations |
+| `src/lib/` | Planning, dates, scheduling, routines, and rewards |
+| `src/services/` | Browser storage, API calls, and client diagnostics |
+| `src/styles/` | Global styles and theme |
+| `server/` | Node server, local launcher, push notifications, and diagnostics |
+| `public/` | Icons, artwork, manifest, and push service worker |
+| `tests/` | Node tests and the Playwright suite in `e2e/` |
+
+Keep `.env`, `.planner-logs/`, and `.push-data/` in the repository root. They are ignored by Git. Vite generates `dist/` when you build.
 
 ## Planning your day
 
@@ -56,4 +81,4 @@ The server keeps subscription details, delivery time zone, recurring dates, loca
 
 ## Verification
 
-Run `npm test` and, with the app running and Playwright for Python and Chromium installed, `python qa.py`. The browser suite uses temporary profiles and simulates external services.
+Run `npm test` and, with the app running and Playwright for Python and Chromium installed, `python tests/e2e/qa.py`. The browser suite uses temporary profiles and simulates external services.

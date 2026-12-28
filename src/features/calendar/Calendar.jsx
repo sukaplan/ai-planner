@@ -3,13 +3,14 @@ import { ChevronDown, ChevronLeft, ChevronRight, Flag } from 'lucide-react'
 import { date, fmt, key, shift } from '../../lib/planner.mjs'
 import { displayGoal } from '../../lib/routine.mjs'
 import { tasksOn } from '../../lib/schedule.mjs'
-import { monthName, labelWindow } from '../../lib/dates.mjs'
+import { contains, monthName, labelWindow } from '../../lib/dates.mjs'
 
 const plannedOn = (a, k) => tasksOn(displayGoal(a, k), k).length > 0
 export default function Calendar({
   overview,
   day,
   setDay,
+  records = [],
   events,
   now,
   active,
@@ -74,7 +75,8 @@ export default function Calendar({
               }
             >
               {date(k).getDate()}
-              {events.some((e) => e.day === k) && <i />}
+              {(events.some((e) => e.day === k) ||
+                records.some((r) => contains(r, k))) && <i />}
               {active.some((a) => plannedOn(a, k)) && (
                 <span className="plan-dot" />
               )}

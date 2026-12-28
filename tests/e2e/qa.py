@@ -99,6 +99,7 @@ def check(browser, width, height):
         if width == 390:
             daily_sessions(page)
             upgrade(page)
+            historical_dates(page)
         assert not errors, errors
     except Exception:
         print(page.locator("body").aria_snapshot())
@@ -686,6 +687,116 @@ def upgrade(page):
     assert period=={"kind":"range","day":"2027-02-14","end":"2027-02-27"},period
     page.reload()
     expect(page.get_by_role("checkbox").first).to_be_visible()
+
+
+def historical_dates(page):
+    """Backfill one record per period and plan only inside the remaining window."""
+    page.clock.set_fixed_time(datetime(2027, 1, 31, 17, tzinfo=timezone.utc))
+    page.evaluate("""() => {
+        const {profile} = JSON.parse(localStorage.getItem('goodenough-v1'))
+        localStorage.setItem('goodenough-v1', JSON.stringify({
+            profile, ai: false, last: '2027-01-31',
+            goals: [], events: [], stats: {small: 0, regular: 0, restarts: 0}
+        }))
+    }""")
+    page.reload()
+
+    def add(text, *dates):
+        tab(page, "Today")
+        button(page, "Plan ahead").click()
+        picker = modal(page)
+        button(picker, "Date range" if len(dates) == 2 else "Date").click()
+        for date in dates:
+            picker.get_by_label("Month", exact=True).select_option(date[5:7])
+            button(picker, datetime.fromisoformat(date).strftime("%B %-d, %Y")).click()
+        button(picker, "Use dates").click()
+        field = page.locator(".capture input")
+        field.fill(text)
+        field.press("Enter")
+        expect(field).to_have_value("")
+
+    add("Finished a workout", "2027-01-13")
+    notes = page.locator(".history-entry")
+    expect(notes).to_contain_text("Finished a workout")
+    single, = storage(page)["records"]
+    assert single["day"] == single["end"] == "2027-01-13"
+    add("Library project", "2027-01-19", "2027-01-21")
+    expect(notes).to_contain_text("Library project")
+    saved = storage(page)
+    assert not saved["events"] and not saved["goals"]
+    assert len(saved["records"]) == 2
+    period = next(item for item in saved["records"] if item["text"] == "Library project")
+    assert (period["day"], period["end"]) == ("2027-01-19", "2027-01-21")
+    page.reload()
+    expect(page.locator(".capture")).to_be_visible()
+    expect(notes).to_have_count(0)
+    tab(page, "Calendar")
+    button(page, "January 13, 2027").click()
+    expect(notes).to_contain_text("Finished a workout")
+    button(page, "January 20, 2027").click()
+    notes.filter(has_text="Library project").click()
+    dialog = modal(page)
+    dialog.locator("textarea").fill("Library project completed")
+    button(dialog, "Save note").click()
+    expect(notes).to_contain_text("Library project completed")
+    tab(page, "Week")
+    expect(notes).to_have_count(3)
+    for i in (1, 2, 3):
+        expect(page.locator(".wk-day").nth(i)).to_contain_text("Library project completed")
+    layout(page)
+    assert len(storage(page)["records"]) == 2
+
+    for count, dates in enumerate([
+        ("2027-01-25", "2027-01-31"),
+        ("2027-01-27", "2027-02-03"),
+        ("2027-01-31",),
+        ("2027-02-06",),
+        ("2027-02-08", "2027-02-12"),
+    ], 1):
+        add(f"Organize bookshelf {count}", *dates)
+        goals = storage(page)["goals"]
+        assert len(goals) == count, goals
+        goal = goals[0]
+        assert goal["day"] == goal["window"]["day"] == max("2027-01-31", dates[0])
+        assert goal["window"]["end"] == dates[-1]
+        if dates[0] < "2027-01-31":
+            assert goal["startedOn"] == dates[0]
+
+            record = storage(page)["records"][0]
+            assert record["started"] and record["day"] == dates[0]
+            assert record["end"] == "2027-01-30"
+            expect(notes).to_have_count(0)
+
+    # Active plans must not intercept a historical progress or appointment note.
+    existing = storage(page)["goals"]
+    add("Finished reading", "2027-01-04")
+    expect(notes.locator("s")).to_have_text("Finished reading")
+    capture(page, "Dentist tomorrow at 3pm")
+    expect(notes).to_have_count(2)
+    assert storage(page)["records"][0]["day"] == "2027-01-04"
+    assert storage(page)["goals"] == existing and not storage(page)["events"]
+    tab(page, "Calendar")
+    button(page, "Add past note").click()
+    dialog = modal(page)
+    dialog.locator("textarea").fill("Another memory")
+    button(dialog, "Save note").click()
+    notes.filter(has_text="Another memory").click()
+    button(modal(page), "Remove note").click()
+    button(modal(page), "Remove note").click()
+    expect(notes).to_have_count(2)
+
+    tab(page, "Today")
+    button(page, "Plan ahead").click()
+    picker = modal(page)
+    button(picker, "Month").click()
+    picker.get_by_label("Year", exact=True).select_option("2026")
+    button(picker, "December").click()
+    button(picker, "Use dates").click()
+    capture(page, "December reading")
+    month = storage(page)["records"][0]
+    assert (month["day"], month["end"]) == ("2026-12-01", "2026-12-31")
+    assert storage(page)["goals"] == existing
+    layout(page)
 
 
 if __name__ == "__main__":

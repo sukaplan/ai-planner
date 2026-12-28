@@ -1,0 +1,50 @@
+button.history-entry {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+}
+.history-entry span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+.history-entry small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.history-entry s {
+  text-decoration-color: var(--olive);
+}
+.history-entry svg {
+  flex-shrink: 0;
+  width: 19px;
+}
+.history-form textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  font: inherit;
+  resize: vertical;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.history-form button {
+  width: 100%;
+  min-height: 44px;
+}
+.history-hint {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+}

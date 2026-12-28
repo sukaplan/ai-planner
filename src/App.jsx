@@ -1322,6 +1322,7 @@ export default function App() {
                           title: a.steps[i][0],
                           minutes: a.steps[i][1],
                           index: i,
+                          day: stepDay(a, i),
                         })
                         show('edit')
                       }
@@ -1418,6 +1419,9 @@ export default function App() {
                 delete adjustments[g.dates?.[draft.index] || draft.index]
                 update(g, {
                   adjustments,
+                  ...(!g.week && draft.day ? {
+                    scheduled: { ...g.scheduled, [draft.index]: draft.day },
+                  } : {}),
                   steps: g.steps.map((s, i) =>
                     draft.index === i
                       ? [
@@ -1432,6 +1436,17 @@ export default function App() {
               }}
             >
               <h2>Edit step</h2>
+              {!g.week && (
+                <label>
+                  Task date
+                  <input
+                    type="date"
+                    required
+                    value={draft.day || stepDay(g, draft.index)}
+                    onChange={(e) => edit({ ...draft, day: e.target.value })}
+                  />
+                </label>
+              )}
               {g.week && (
                 <p>This changes the session for this weekday every week.</p>
               )}

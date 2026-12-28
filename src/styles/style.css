@@ -708,6 +708,14 @@ hr {
   box-shadow: 0 6px 20px #373d2022;
   z-index: 4;
 }
+.toast-celebrate {
+  animation: achievement-pop 650ms ease-out both;
+}
+@keyframes achievement-pop {
+  0% { opacity: 0; transform: translate(-50%, 18px) scale(.88); }
+  55% { opacity: 1; transform: translate(-50%, -4px) scale(1.05); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
 .floating {
   left: auto;
   right: 20px;

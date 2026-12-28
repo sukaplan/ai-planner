@@ -99,6 +99,7 @@ export default function App() {
     [preset, setPreset] = useState(null),
     [workout, setWorkout] = useState(null),
     [guide, setGuide] = useState(''),
+    [celebrating, setCelebrating] = useState(false),
     [now, clock] = useState(today),
     [setup, configure] = useState(!db.profile),
     [periodDraft, planFor] = useState(null),
@@ -170,10 +171,14 @@ export default function App() {
   const smallFirst = db.preference ? db.preference === 'small' : predicted.small
 
   const close = () => show('')
-  const notify = (s) => {
+  const notify = (s, celebrate = false) => {
     clearTimeout(toast.current)
+    setCelebrating(celebrate)
     tell(s)
-    toast.current = setTimeout(() => tell(''), 2400)
+    toast.current = setTimeout(() => {
+      tell('')
+      setCelebrating(false)
+    }, 2400)
   }
   const update = (a, obj) =>
     save((old) => ({
@@ -354,6 +359,7 @@ export default function App() {
             )}
           </span>
         </span>,
+        Boolean(badge || after.level > stats.level || count === total),
       )
     } else notify('Check removed')
   }
@@ -523,6 +529,10 @@ export default function App() {
       return
     }
     const local = localPlan(s)
+    if ((selected?.end || when) < now) {
+      addPastLog(s, when, selected)
+      return
+    }
     if (available && db.ai == null && (local.generic || local.language)) {
       type(s)
       edit({ s, when, selected })
@@ -530,6 +540,21 @@ export default function App() {
       return
     }
     await addPlan(s, when, selected, db.ai)
+  }
+  function addPastLog(s, when, selected) {
+    const plan = localPlan(s)
+    const start = selected?.day || when
+    const created = goal(plan.title, plan.steps, start)
+    created.window = selected || { kind: 'day', day: start, end: start }
+    created.startedOn = start
+    created.done = created.steps.map(() => true)
+    created.ai = false
+    created.pastLog = true
+    save((old) => ({ ...old, last: now, goals: [created, ...old.goals] }))
+    setPage(0)
+    setDay(start)
+    planFor(null)
+    notify('Past entry logged · marked complete')
   }
   async function addPlan(s, when, selected, useAI) {
     const dates = planningDates(when, selected, today())
@@ -884,6 +909,7 @@ export default function App() {
             {...{ available, ai: !!db.ai, onUsage }}
             day={periodDraft ? firstDay(periodDraft, now) : day}
             window={periodDraft}
+            historical={Boolean(periodDraft?.end && periodDraft.end < now)}
             small={smallFirst}
             onCancel={() => setPreset(null)}
             onSave={(a) => {
@@ -1094,7 +1120,7 @@ export default function App() {
         )}
       </main>
       {note && !modal && (
-        <div className="toast" role="status">
+        <div className={'toast' + (celebrating ? ' toast-celebrate' : '')} role="status">
           {note}
         </div>
       )}

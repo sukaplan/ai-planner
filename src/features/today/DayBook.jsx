@@ -126,6 +126,7 @@ export function Prepare({
   preset,
   day,
   window: selectedPeriod,
+  historical = false,
   onCancel,
   onSave,
   small,
@@ -134,7 +135,7 @@ export function Prepare({
   onUsage,
 }) {
   const dates = planningDates(day, selectedPeriod, today())
-  const period = dates.window
+  const period = historical ? selectedPeriod : dates.window
   const choices = localPlan(preset.title)
   const isLanguage = preset.category === 'Learning'
   const [language, setLanguage] = useState('')
@@ -160,9 +161,9 @@ export function Prepare({
     }))
   const [cadence, set] = useState(period ? 'selected' : 'spread')
   const Icon = preset.Icon
-  const start = dates.day
+  const start = historical ? selectedPeriod?.day || day : dates.day
   const canGenerate = available && !draft && !error
-  const auto = ai && canGenerate
+  const auto = !historical && ai && canGenerate
   const invalid = !title.trim() || steps.some((s) => !s.text.trim())
   const needsLanguage = isLanguage && !language.trim()
   async function generate() {
@@ -212,10 +213,10 @@ export function Prepare({
       start,
     )
     result.category = preset.category
-    result.startedOn = dates.startedOn
+    result.startedOn = historical ? start : dates.startedOn
     result.ai = generated
     if (error) result.aiError = error
-    result.done = steps.map(() => false)
+    result.done = steps.map(() => historical)
     if (cadence === 'selected') result.window = period
     if (cadence === 'today')
       result.window = { kind: 'day', day: start, end: start }

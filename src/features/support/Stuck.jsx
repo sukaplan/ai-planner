@@ -10,7 +10,6 @@ import {
   Wind,
   CalendarHeart,
   BatteryLow,
-  Hand,
   Smartphone,
   Pencil,
   Shuffle,
@@ -34,23 +33,14 @@ const research = {
   ],
   worry: ['NHS · Problem solving', cbt + 'problem-solving/'],
   action: ['NHS · Starting a task', cbt + 'tackling-your-to-do-list/'],
-  hands: [
-    'NHS · Skin picking',
-    'https://www.nhs.uk/mental-health/conditions/skin-picking-disorder/',
-  ],
-  phone: [
-    'Self-control and smartphone use · Experiment',
-    'https://www.sciencedirect.com/science/article/pii/S0014292121002269',
-  ],
 }
 const modes = {
   stuck: {
     label: 'Getting started',
-    title: 'What’s getting',
-    accent: 'in the way?',
+    title: 'How could you',
+    accent: 'adjust this step?',
     options: [
       [
-        'It feels too big',
         Layers,
         'Choose a smaller finish line',
         'A short attempt can make a large task feel more manageable. Stop after the first concrete move, even if there’s more to do.',
@@ -58,7 +48,6 @@ const modes = {
         'small',
       ],
       [
-        'I don’t know where to start',
         Compass,
         'Find the missing piece',
         'A specific question is easier to answer than a vague worry. Pick one missing detail and decide where to look for it.',
@@ -66,7 +55,6 @@ const modes = {
         'unclear',
       ],
       [
-        'I’m overthinking it',
         Cloud,
         'Separate a fact from a prediction',
         'What actually happened? What are you afraid it means? Pick one thing you can change. Give the rest permission to wait.',
@@ -74,7 +62,6 @@ const modes = {
         'thought',
       ],
       [
-        'I want it to be perfect',
         Pencil,
         'Try a rehearsal',
         'Choose a private first attempt. Making the first few minutes low stakes can make it easier to begin. Decide what to polish later.',
@@ -82,7 +69,6 @@ const modes = {
         'perfect',
       ],
       [
-        'I’m low on energy',
         BatteryLow,
         'Leave a clue for later',
         'One visible reminder can help you pick up the thread. Put what you’ll need somewhere you’ll see it, then take a break.',
@@ -93,11 +79,10 @@ const modes = {
   },
   restart: {
     label: 'Getting back on track',
-    title: 'What changed',
-    accent: 'since last time?',
+    title: 'How would you',
+    accent: 'like to restart?',
     options: [
       [
-        'My routine changed',
         Shuffle,
         'Find a new anchor',
         'What still happens most days? Linking a small action to something familiar can help you remember it even when your schedule shifts.',
@@ -105,7 +90,6 @@ const modes = {
         'small',
       ],
       [
-        'I feel too far behind',
         Footprints,
         'Resume with one step',
         'In a habit study, missing one opportunity had little effect on habit formation. Leave the catch-up work aside and choose one manageable action for today.',
@@ -113,7 +97,6 @@ const modes = {
         'small',
       ],
       [
-        'I keep thinking I’ve failed',
         Wind,
         'Describe the gap',
         '“I missed two weeks” describes a gap. “I always fail” predicts your future. What could you try once, without committing to the whole routine?',
@@ -121,7 +104,6 @@ const modes = {
         'thought',
       ],
       [
-        'I have less energy now',
         Feather,
         'Make the return lighter',
         'Pick an action you can finish on a low-energy day. A short attempt gives you a way to see what fits before you commit to more.',
@@ -130,63 +112,7 @@ const modes = {
       ],
     ],
   },
-  break: {
-    label: 'Switching off',
-    title: 'What would',
-    accent: 'help right now?',
-    options: [
-      [
-        'I keep scrolling',
-        Smartphone,
-        'Give scrolling an endpoint',
-        'Close the feed and put your phone out of reach. Look out a window or get a drink. Setting a limit ahead of time can help interrupt automatic phone use.',
-        'phone',
-        'If I reopen the feed without deciding to, I’ll set my phone down and get a drink.',
-      ],
-      [
-        'I’m picking at my skin',
-        Hand,
-        'Give your hands another job',
-        'Step away from the mirror. Hold a soft object with both hands. This gives your hands something else to do when the urge shows up. If picking causes wounds or distress, consider talking to a clinician.',
-        'hands',
-        'If my hand moves toward a spot, I’ll reach for a soft cloth instead.',
-      ],
-      [
-        'My thoughts keep looping',
-        Cloud,
-        'Set down the question',
-        'Is there one practical action you can take? If so, name it and decide when to come back to it. If the thought is a prediction, let it wait while you notice three sounds around you.',
-        'worry',
-        'If the thought comes back, I’ll ask whether anything has changed before I revisit it.',
-      ],
-      [
-        'I need a quiet moment',
-        Coffee,
-        'Choose a stopping place',
-        'Give yourself a clear pause. Put the task out of sight, settle your feet on the floor and take a sip of water. Choose a familiar moment to check in again.',
-        'intention',
-        'If I finish my drink, I’ll check whether I want to rest a little longer.',
-      ],
-    ],
-  },
 }
-const breaks = [
-  [
-    'A minute or two',
-    Feather,
-    'Take one small pause now. Stop after a single repetition.',
-  ],
-  [
-    'About ten minutes',
-    Coffee,
-    'Leave the screen behind for this break. Give yourself time for a drink or a change of scenery before checking in again.',
-  ],
-  [
-    'As long as I need',
-    Wind,
-    'Let the next natural change in your day, like a meal or arriving home, be your check-in point.',
-  ],
-]
 const cues = [
   ['Right after a meal', Coffee, 'I finish my next meal'],
   ['When I open my planner', CalendarHeart, 'I open my planner tomorrow'],
@@ -235,6 +161,7 @@ export default function Stuck({
   goals = [],
   initialId,
   onClose,
+  onBack,
   onApply,
   mode = 'stuck',
 }) {
@@ -244,10 +171,8 @@ export default function Stuck({
   const [action, setAction] = useState('')
   const [minutes, setMinutes] = useState(2)
   const config = modes[mode]
-  const pause = mode === 'break'
   const active = goals.filter((g) => g.steps.some((_, i) => !g.done?.[i]))
-  const goal =
-    !pause && (active.find((g) => g.id === selection.id) || active[0])
+  const goal = active.find((g) => g.id === selection.id) || active[0]
   const index =
     goal &&
     selection.id === goal.id &&
@@ -257,31 +182,14 @@ export default function Stuck({
       : goal && goal.steps.findIndex((_, i) => !goal.done?.[i])
   const step = goal && goal.steps[index]
   const final = !!answer && cue !== null
-  const options = !answer
-    ? config.options
-    : pause
-      ? breaks
-      : goal
-        ? cues
-        : cues.slice(0, -1)
-  const alternative = {
-    small: 'spend two minutes on the easiest part',
-    unclear: 'write down one missing detail',
-    thought: 'write one fact and choose one thing I can change',
-    perfect: 'make a rough draft privately',
-    tired: 'put one thing I need within reach',
-  }
+  const options = answer ? cues : config.options
   const title = !answer
     ? [config.title, config.accent]
     : !final
-      ? pause
-        ? ['How much time', 'do you have?']
-        : mode === 'restart'
-          ? ['When could', 'you return?']
-          : ['When could', 'you start?']
-      : goal
-        ? ['Your', 'next move']
-        : ['A moment', 'to reset']
+      ? mode === 'restart'
+        ? ['When could', 'you return?']
+        : ['When could', 'you start?']
+      : ['Your', 'next move']
   const intention =
     'If ' +
     (cue || '').trim().replace(/[,\.]+$/, '') +
@@ -298,7 +206,7 @@ export default function Stuck({
   function next(option) {
     choose(option)
     if (step) {
-      setAction(suggestion(step, option[5]))
+      setAction(suggestion(step, option[4]))
       setMinutes(Math.min(2, step[1]) || 2)
     }
   }
@@ -318,7 +226,7 @@ export default function Stuck({
       <div className="between reset-bar">
         <button
           onClick={() =>
-            cue !== null ? setCue(null) : answer ? reset() : onClose()
+            cue !== null ? setCue(null) : answer ? reset() : onBack()
           }
         >
           <ArrowLeft />
@@ -382,8 +290,8 @@ export default function Stuck({
           {answer && (
             <div className="reset-note">
               <img src="/brand.svg" alt="" />
-              <h2>{answer[2]}</h2>
-              <p>{answer[3]}</p>
+              <h2>{answer[1]}</h2>
+              <p>{answer[2]}</p>
               {step && (
                 <small>
                   {goal.title} · {step[0]}
@@ -396,7 +304,9 @@ export default function Stuck({
           {!final && (
             <div className="reset-options">
               {options.map((option) => {
-                const [label, Icon, value] = option
+                const [label, Icon, value] = answer
+                  ? option
+                  : [option[1], option[0]]
                 return (
                   <button
                     key={label}
@@ -459,22 +369,7 @@ export default function Stuck({
               </button>
             </form>
           )}
-          {final && !goal && (
-            <div className="reset-rest">
-              <Feather />
-              <h2>
-                {pause
-                  ? answer[5]
-                  : 'If ' + cue + ', then I’ll ' + alternative[answer[5]] + '.'}
-              </h2>
-              {pause && <p>{cue}</p>}
-              <button className="primary" onClick={onClose}>
-                Back to planner
-                <ArrowRight />
-              </button>
-            </div>
-          )}
-          {final && <Sources source={answer[4]} planning />}
+          {final && <Sources source={answer[3]} planning />}
         </div>
       </div>
     </section>

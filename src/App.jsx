@@ -37,8 +37,7 @@ import {
   inferWindow,
   parseEvent,
   progress,
-  support,
-  returnIntent,
+  supportMode,
   localPlan,
   tiny,
   flexibleDay,
@@ -51,7 +50,8 @@ import Profile from './features/profile/Profile.jsx'
 import When from './features/calendar/When.jsx'
 import './styles/planning.css'
 import Workout from './features/goals/Workout.jsx'
-import Stuck from './features/support/Stuck.jsx'
+import { HelpMenu, HelpGuide } from './features/support/Help.jsx'
+import { exercises } from './features/support/exercises.mjs'
 import Reminder, { syncReminders } from './features/goals/Reminder.jsx'
 import { Meter, Checklist } from './features/goals/Goals.jsx'
 import {
@@ -76,7 +76,7 @@ import Replan from './features/goals/Replan.jsx'
 import './styles/theme.css'
 import Calendar from './features/calendar/Calendar.jsx'
 import Sheet from './components/Sheet.jsx'
-import Doodle from './components/Doodle.jsx'
+
 import { storage, startData } from './services/storage.mjs'
 import {
   today,
@@ -152,10 +152,6 @@ export default function App() {
     else setPreset(p)
     window.scrollTo(0, 0)
   }
-  const preferredHelp = ['stuck', 'restart', 'break'].indexOf(db.profile?.help)
-  const helpOrder = [0, 1, 2].sort(
-    (a, b) => Number(b === preferredHelp) - Number(a === preferredHelp),
-  )
   const jump = (d) => {
     jumping(d)
     show('jump')
@@ -194,7 +190,7 @@ export default function App() {
   }
   const openGoal = (a, which = 'detail') => {
     pick(a?.id)
-    if (['stuck', 'restart', 'break'].includes(which)) {
+    if (Object.hasOwn(exercises, which)) {
       tell('')
       close()
       setGuide(which)
@@ -475,12 +471,13 @@ export default function App() {
       return
     }
     type('')
+    const intent = supportMode(s)
     const selected = periodDraft || inferWindow(s, day)
     const when = selected ? firstDay(selected, now) : flexibleDay(s, day)
     if (
       workoutIntent(s) &&
       !progress(s) &&
-      !support(s) &&
+      (!intent || intent === 'restart') &&
       !/(haven.t|missed|fell off|stopped|last week|been weeks)/i.test(s)
     ) {
       const dates = planningDates(when, selected, now)
@@ -488,19 +485,12 @@ export default function App() {
       window.scrollTo(0, 0)
       return
     }
-    if (returnIntent(s)) {
+    if (intent === 'restart') {
       openGoal(match(s) || focus || active[0], 'restart')
       return
     }
-    if (support(s)) {
-      openGoal(
-        focus || active[0],
-        /scroll|picking|switch off|overthink|ruminat|unlucky|nothing good|spiral|break/i.test(
-          s,
-        )
-          ? 'break'
-          : 'stuck',
-      )
+    if (intent) {
+      openGoal(focus || active[0], intent)
       return
     }
     const appointment = parseEvent(
@@ -734,21 +724,10 @@ export default function App() {
     </section>
   )
   const help = (
-    <section className="help panel">
-      <h3>A little help</h3>
-      {helpOrder.map((i) => (
-        <button
-          key={i}
-          onClick={() =>
-            openGoal(focus || active[0], ['stuck', 'restart', 'break'][i])
-          }
-        >
-          <Doodle i={i} />
-          {['I’m stuck', 'Help me restart', 'Switch off'][i]}
-          <ChevronRight />
-        </button>
-      ))}
-    </section>
+    <HelpMenu
+      preferred={db.pinnedHelp || db.profile?.help}
+      open={(key) => openGoal(focus || active[0], key)}
+    />
   )
   const goalList = (items, fn) => (
     <>
@@ -914,7 +893,10 @@ export default function App() {
             onSave={saveWorkout}
           />
         ) : guide ? (
-          <Stuck
+          <HelpGuide
+            key={guide}
+            pinned={guide === db.pinnedHelp}
+            pin={(pinnedHelp) => patch({ pinnedHelp })}
             goals={active.map((a) => ({
               ...a,
               done: a.done.map((v, i) => v || !slots(a).includes(i)),
@@ -1502,6 +1484,7 @@ export default function App() {
                   patch({
                     recent: [],
                     learning: {},
+                    pinnedHelp: '',
                     stats: { small: 0, regular: 0, restarts: 0 },
                     goals: db.goals.map((a) => ({ ...a, skips: 0 })),
                   })

@@ -86,6 +86,8 @@ def check(browser, width, height):
         page.clock.set_fixed_time(datetime(2027, 1, 31, 17, tzinfo=timezone.utc))
         page.goto(URL)
         onboard(page)
+        if width == 390:
+            help_without_goals(page)
         quick_starts(page)
         workflows(page)
         scheduling(page)
@@ -121,6 +123,60 @@ def onboard(page):
     page.reload()
     expect(page.get_by_placeholder(re.compile("on your mind", re.I))).to_be_visible()
     layout(page)
+
+
+def practice(page):
+    guide = page.locator(".help-guide")
+    choices = guide.locator(".guide-options button")
+    layout(page)
+    choices.first.click()
+    layout(page)
+    button(guide, "Continue").click()
+    choices.first.click()
+    layout(page)
+    guide.locator("details summary").first.click()
+    expect(guide.locator("details a").first).to_have_attribute("href", re.compile("^https://"))
+    return guide
+
+
+def finish_guide(page):
+    guide = practice(page)
+    button(guide, "Finish here").click()
+    expect(guide).to_contain_text("Did this help?")
+    layout(page)
+    button(guide, "Skip").click()
+    expect(page.locator(".capture")).to_be_visible()
+
+
+def help_without_goals(page):
+    before = storage(page)
+    links = page.locator(".help-link")
+    expect(links).to_have_count(3)
+    button(page, "See all").click()
+    expect(links).to_have_count(8)
+    labels = links.all_inner_texts()
+    assert len(set(labels)) == 8
+    for label in labels:
+        if links.count() == 3:
+            button(page, "See all").click()
+        links.filter(has_text=label).click()
+        finish_guide(page)
+    capture(page, "I keep overthinking")
+    guide = practice(page)
+    note = guide.locator("textarea")
+    note.fill("private reflection")
+    button(guide, "Finish here").click()
+    button(guide, "Yes, pin this guide on this device").click()
+    page.reload()
+    expect(links.first).to_have_text("I’m overthinking")
+    assert "private reflection" not in str(storage(page))
+    links.first.click()
+    guide = practice(page)
+    expect(guide.locator("textarea")).to_have_value("")
+    button(guide, "Finish here").click()
+    button(guide, "Unpin this guide").click()
+    for key in ["goals", "events", "stats"]:
+        assert storage(page)[key] == before[key]
 
 
 def quick_starts(page):
@@ -249,19 +305,17 @@ def workflows(page):
     page.clock.set_fixed_time(datetime(2027, 2, 14, 17, tzinfo=timezone.utc))
     page.reload()
     button(page, "Restart").click()
-    intervention(page, "My routine changed")
+    intervention(page, "Find a new anchor")
     assert storage(page)["stats"]["restarts"] == 1
     assert storage(page)["goals"][0]["done"][0]
     button(page, "I’m stuck").click()
-    intervention(page, "It feels too big")
+    intervention(page, "Choose a smaller finish line")
     assert storage(page)["events"] == events
 
     # Break support should leave unrelated plans alone.
     before = storage(page)["goals"]
     capture(page, "I can't stop scrolling through private photos")
-    for label in ["I keep scrolling", "A minute or two", "Back to planner"]:
-        layout(page)
-        button(page, label).click()
+    finish_guide(page)
     assert "private photos" not in str(storage(page))
     assert storage(page)["goals"] == before
 
@@ -296,6 +350,7 @@ def workflows(page):
 
 
 def intervention(page, prompt):
+    button(practice(page), "Adjust a task").click()
     expect(page.get_by_role("combobox", name="Step", exact=True)).to_have_value("1")
     for text in [prompt, "Right after a meal", "Apply to my plan"]:
         layout(page)
@@ -613,7 +668,7 @@ def upgrade(page):
     page.get_by_role("button",name=re.compile("Edit profile")).click()
     for label in ["Learning","Continue","A small start","Continue","Switching off","Save profile"]:
         button(page,label).click()
-    expect(page.locator(".help button").first).to_contain_text("Switch off")
+    expect(page.locator(".help-link").first).to_contain_text("I’m on autopilot")
     expect(page.locator(".quick-grid button")).to_have_text(["Learn a language"])
     page.reload()
     expect(page.locator(".quick-grid button")).to_have_text(["Learn a language"])

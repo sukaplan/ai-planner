@@ -6,33 +6,56 @@
 .starters-box {
   margin: 20px 0 26px;
 }
+.starters-box .between {
+  margin-bottom: 6px;
+}
+.quick-toggle {
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.quick-toggle:hover {
+  text-decoration: underline;
+}
+.quick-grid button:only-child {
+  grid-column: 1/-1;
+  flex-direction: row;
+  align-items: center;
+  padding-inline: 14px;
+  gap: 11px;
+  font-size: 14px;
+}
+.quick-grid:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .starters-box h2 {
+  margin: 0;
   font: 700 12px DM;
   letter-spacing: 0.135em;
   text-transform: uppercase;
-  color: #6c584c;
-  margin: 0 0 12px;
+  color: var(--ink);
 }
 .quick-grid button {
   display: flex;
   justify-content: flex-start;
   text-align: left;
   gap: 11px;
-  background: #faf8ef;
-  border: 1px solid #dde5b6;
-  box-shadow: 0 2px 0 #6c584c0a;
+  background: var(--surface);
+  border: 1px solid var(--sage);
+  box-shadow: 0 2px 0 #373d200a;
   border-radius: 13px;
   min-height: 60px;
   padding: 10px 12px;
   font-size: 14px;
   line-height: 1.28;
-  color: #6c584c;
+  color: var(--ink);
   font-weight: 580;
 }
 .quick-grid button:hover {
-  border-color: #adc178;
+  border-color: var(--olive);
   transform: translateY(-1px);
-  box-shadow: 0 3px 7px #6c584c13;
+  box-shadow: 0 3px 7px #373d2013;
 }
 .tile-art,
 .today-free > span,
@@ -44,34 +67,17 @@
   width: 35px;
   height: 35px;
   border-radius: 11px;
-  color: #6c584c;
-  background: #dde5b6;
+  color: var(--ink);
+  background: var(--sage);
 }
 .tile-art .lucide {
   stroke-width: 1.9;
-}
-.cat-Career {
-  color: #6c584c;
-  background: #dde5b6;
-}
-.cat-Learning,
-.cat-Finances {
-  color: #6c584c;
-  background: #dde5b6;
-}
-.cat-Creativity {
-  color: #6c584c;
-  background: #dde5b6;
-}
-.cat-Home {
-  background: #dde5b6;
-  color: #6c584c;
 }
 .scenic {
   width: 100%;
 
   background-image: url(/grain.svg), url(/hills.svg);
-  background-color: #dde5b6;
+  background-color: var(--sage);
   background-size: 160px, cover;
   background-position:
     center,
@@ -81,10 +87,10 @@
   justify-content: flex-start;
   text-align: left;
   padding: 18px 23px;
-  color: #6c584c;
+  color: var(--ink);
   border-radius: 18px;
-  border: 1px solid #adc178;
-  box-shadow: 0 3px 2px #6c584c06;
+  border: 1px solid var(--olive);
+  box-shadow: 0 3px 2px #373d2006;
   margin-bottom: 20px;
   overflow: hidden;
 }
@@ -94,7 +100,7 @@
     center,
     right center;
   background-size: 160px, cover;
-  color: #6c584c;
+  color: var(--ink);
   filter: saturate(1.13);
 }
 .scenic > div {
@@ -124,8 +130,8 @@
   letter-spacing: 0.11em;
 }
 .level-top svg {
-  color: #6c584c;
-  fill: #dde5b6;
+  color: var(--ink);
+  fill: var(--sage);
 }
 .scenic strong {
   font: 600 30px/1.08 Lora;
@@ -136,33 +142,33 @@
   height: 8px;
   display: block;
   border-radius: 10px;
-  background: #adc178;
+  background: var(--paper);
   overflow: hidden;
 }
 .xp-rail span,
 .daily-status i {
   display: block;
-  background: #6c584c;
+  background: var(--ink);
   height: 100%;
   transition: width 0.5s;
   border-radius: 10px;
 }
 .day-list.panel {
   padding: 20px 24px 12px;
-  background: #faf8ef;
+  background: var(--surface);
   position: relative;
   border-radius: 17px;
-  border: 1px solid #adc178;
+  border: 1px solid var(--olive);
   box-shadow:
-    0 3px 0 #f0ead2,
-    0 4px 0 #adc178;
+    0 3px 0 var(--paper),
+    0 4px 0 var(--olive);
   margin: 20px 0 29px;
 }
 .see-week {
   font-size: 14px;
   gap: 4px;
   padding-right: 0;
-  color: #6c584c;
+  color: var(--ink);
 }
 .see-week svg,
 .task-line button .lucide {
@@ -171,18 +177,18 @@
 .daily-status {
   margin: 12px 0 17px;
   gap: 12px;
-  color: #6c584c;
+  color: var(--ink);
   font-size: 13px;
 }
 .daily-status > span {
   flex: 1;
-  background: #dde5b6;
+  background: var(--sage);
 }
 .daily-status b {
   font-weight: 550;
 }
 .task-line {
-  border-top: 1px solid #dde5b6;
+  border-top: 1px solid var(--sage);
   gap: 12px;
 }
 .task-line label {
@@ -210,8 +216,8 @@
 .mark {
   width: 23px;
   height: 23px;
-  background: #faf8ef;
-  border: 1.6px solid #adc178;
+  background: var(--surface);
+  border: 1.6px solid var(--olive);
   border-radius: 8px;
 }
 .mark svg {
@@ -226,7 +232,7 @@
 .today-free small {
   display: block;
   font-size: 13px;
-  color: #6c584c;
+  color: var(--ink);
   margin-top: 5px;
   font-weight: 420;
 }
@@ -236,45 +242,45 @@
 }
 .points {
   display: inline-flex;
-  color: #6c584c;
+  color: var(--ink);
   border-radius: 20px;
   font-size: 12px;
   font-weight: 670;
-  background: #f0ead2;
+  background: var(--paper);
   min-height: 25px;
   align-items: center;
   padding: 2px 9px;
 }
 .checked .mark {
   color: white;
-  background: #6c584c;
-  border-color: #6c584c;
+  background: var(--ink);
+  border-color: var(--ink);
   animation: win 0.45s;
 }
 .checked .points {
-  background: #dde5b6;
+  background: var(--sage);
   animation: win 0.5s;
 }
 .checked label {
-  color: #6c584c;
+  color: var(--ink);
 }
 .day-won {
   padding: 12px 0 10px;
   gap: 10px;
-  color: #6c584c;
+  color: var(--ink);
   font-size: 14px;
 }
 .day-won svg {
-  fill: #dde5b6;
-  stroke: #6c584c;
+  fill: var(--sage);
+  stroke: var(--ink);
 }
 .today-free {
   padding: 22px 0 25px;
   gap: 16px;
 }
 .today-free > span {
-  background: #f0ead2;
-  color: #6c584c;
+  background: var(--paper);
+  color: var(--ink);
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -287,12 +293,12 @@
   font-weight: 600;
 }
 .empty-appt {
-  color: #6c584c;
+  color: var(--ink);
   font-size: 14px;
-  border: 1px dashed #dde5b6;
+  border: 1px dashed var(--sage);
   width: 100%;
   padding: 15px;
-  background: #faf8ef;
+  background: var(--surface);
 }
 .prep h1 {
   margin-top: 16px;
@@ -314,7 +320,7 @@
   field-sizing: content;
   resize: vertical;
   border: 1px solid var(--line);
-  background: #faf8ef;
+  background: var(--surface);
   padding: 11px;
   border-radius: 10px;
   min-width: 0;
@@ -325,7 +331,7 @@
 }
 .extra-step {
   font-size: 14px;
-  color: #6c584c;
+  color: var(--ink);
 }
 .reward-note {
   display: flex;
@@ -333,12 +339,12 @@
   gap: 10px;
 }
 .reward-note svg {
-  color: #dde5b6;
+  color: var(--sage);
 }
 .reward-note:before,
 .reward-note:after {
   content: '✦';
-  color: #a98467;
+  color: var(--muted);
   position: absolute;
   left: 8%;
   animation: sparkle 0.8s ease-out forwards;
@@ -425,7 +431,6 @@
     margin: 14px 0 17px;
   }
   .starters-box h2 {
-    margin-bottom: 8px;
     font-size: 11px;
   }
   .tile-art svg {
@@ -522,14 +527,14 @@
 
 .reward-note small {
   display: block;
-  color: #dde5b6;
+  color: var(--sage);
   font-size: 13px;
   margin-top: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .reward-note > svg {
     animation: win 0.48s ease-out;
-    fill: #dde5b633;
+    fill: #bcbd8b33;
   }
   .day-won svg {
     animation: win 0.5s ease-out;
@@ -557,7 +562,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 12px;
-  color: #6c584c;
+  color: var(--ink);
   justify-content: space-between;
 }
 .prep-consent {
@@ -589,8 +594,8 @@
   min-height: 42px;
 }
 .prep-error {
-  background: #f0ead2;
-  color: #6c584c;
+  background: var(--paper);
+  color: var(--ink);
   padding: 12px;
   border-radius: 10px;
   margin-top: 12px;
@@ -626,9 +631,9 @@
   user-select: text;
 }
 .prep-diagnostics button {
-  border: 1px solid #a98467;
+  border: 1px solid var(--muted);
   padding: 7px 14px;
-  color: #6c584c;
+  color: var(--ink);
   font-size: 14px;
   min-height: 38px;
 }

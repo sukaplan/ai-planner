@@ -29,7 +29,7 @@ Keep `.env`, `.planner-logs/`, and `.push-data/` in the repository root. They ar
 
 ## Planning your day
 
-Today shows only the selected day’s tasks and appointments. Six quick starts stay available, with your profile choices first. Select one to open setup immediately. For a custom goal, type it in the capture field. By default, new undated multi-step goals spread across consecutive days. Use Plan ahead to pick a date, a whole month or a range. For a long range, actions are spaced up to a week apart. The setup page also offers the option to do all the steps on one day.
+Today shows only the selected day’s tasks and appointments. Quick start shows your profile choices in selection order. Show all reveals the other presets and My picks restores your selection. Skipping setup shows all six. Select one to open setup immediately. For a custom goal, type it in the capture field. By default, new undated multi-step goals spread across consecutive days. Use Plan ahead to pick a date, a whole month or a range. For a long range, actions are spaced up to a week apart. The setup page also offers the option to do all the steps on one day.
 
 Week shows Monday through Sunday. Tap a day to open it, check off a step in place or use the plus button for an appointment. Calendar offers a month view. Open Progress to see all goals, including ones with no activity due today. Tap a goal to review its full plan, edit it or set workout reminders.
 

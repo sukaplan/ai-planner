@@ -109,7 +109,8 @@ def check(browser, width, height):
 
 
 def onboard(page):
-    for label in ["Career", "A full step", "Getting started"]:
+    button(page, "Career").click()
+    for label in ["Health", "A full step", "Getting started"]:
         button(page, label).click()
         expect(button(page, label)).to_have_attribute("aria-pressed", "true")
         layout(page)
@@ -125,7 +126,13 @@ def onboard(page):
 def quick_starts(page):
     """Every preset goes straight to setup. The shortcuts survive saving."""
     shortcuts = page.locator(".quick-grid button")
+    picks = ["Job applications", "Weekly workouts"]
+    expect(shortcuts).to_have_text(picks)
+    button(page, "Show all").click()
     expect(shortcuts).to_have_count(6)
+    button(page, "My picks").click()
+    expect(shortcuts).to_have_text(picks)
+    button(page, "Show all").click()
     expect(shortcuts.first).to_contain_text("Job applications")
     labels = shortcuts.all_inner_texts()
     for i, label in enumerate(labels):
@@ -145,6 +152,8 @@ def quick_starts(page):
     page.get_by_label("Step 1", exact=True).fill("Choose one opening")
     button(page, "Save plan").click()
     expect(shortcuts).to_have_text(labels)
+    button(page, "My picks").click()
+    expect(shortcuts).to_have_text(picks)
     expect(daily(page, "Choose one opening")).to_be_visible()
     expect(page.locator(".day-list").get_by_role("checkbox")).to_have_count(1)
     shortcuts.first.click()
@@ -369,7 +378,7 @@ def weekly(page):
     # Nothing should be committed before the review screen is accepted.
     assert storage(page)["goals"] == original["goals"]
     button(page, "Save weekly plan").click()
-    expect(page.locator(".quick-grid button")).to_have_count(6)
+    expect(page.locator(".quick-grid button")).to_have_count(2)
     expect(button(page, "Weekly workouts")).to_be_visible()
     layout(page)
     after = storage(page)
@@ -529,6 +538,7 @@ def daily_sessions(page):
     expect(page.locator(".day-list")).to_contain_text("LEGO house")
     assert storage(page)["goals"][0]["ai"] is False
     layout(page)
+    button(page,"Show all").click()
     button(page,"Learn a language").click()
     page.get_by_label("Language",exact=True).fill("French")
     page.get_by_role("combobox",name="Level",exact=True).select_option("Intermediate")
@@ -595,6 +605,8 @@ def upgrade(page):
     page.reload()
     button(page, "Skip setup").click()
     expect(page.locator(".capture")).to_be_visible()
+    expect(page.locator(".quick-grid button")).to_have_count(6)
+    expect(button(page, "Show all")).to_have_count(0)
     assert storage(page)["events"]==old["events"][:-1]
     assert storage(page)["goals"]==old["goals"][:-1]
     button(page, "Me").click()
@@ -602,6 +614,9 @@ def upgrade(page):
     for label in ["Learning","Continue","A small start","Continue","Switching off","Save profile"]:
         button(page,label).click()
     expect(page.locator(".help button").first).to_contain_text("Switch off")
+    expect(page.locator(".quick-grid button")).to_have_text(["Learn a language"])
+    page.reload()
+    expect(page.locator(".quick-grid button")).to_have_text(["Learn a language"])
     previous_count = len(storage(page)["goals"])
     capture(page, "Practice Spanish for two weeks")
     if page.locator("dialog[open]").count():

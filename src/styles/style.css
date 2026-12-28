@@ -18,16 +18,19 @@
   font-style: italic;
 }
 :root {
-  --ink: #6c584c;
-  --pine: #6c584c;
-  --sage: #dde5b6;
-  --sky: #dde5b6;
-  --gold: #dde5b6;
-  --red: var(--pine);
+  --paper: #eff1ed;
+  --ink: #373d20;
+  --olive: #717744;
+  --dry-sage: #bcbd8b;
+  --muted: #766153;
+  --surface: #fafbf9;
+  --pine: var(--ink);
+  --sage: #e0e3cd;
+  --sky: var(--sage);
+  --gold: var(--paper);
+  --red: var(--muted);
   --rose: var(--sage);
-  --paper: #f0ead2;
-  --line: #dde5b6;
-  --muted: #6c584c;
+  --line: #c9cdbb;
   font:
     16px DM,
     sans-serif;
@@ -66,14 +69,14 @@ button {
     transform 0.16s;
 }
 button:hover {
-  background: #6c584c0c;
+  background: #373d200c;
   color: var(--red);
 }
 button:active {
   transform: scale(0.98);
 }
 :focus-visible {
-  outline: 2px solid #6c584c;
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 input {
@@ -109,7 +112,7 @@ h3 {
 }
 header {
   border-bottom: 1px solid var(--line);
-  background: #faf8efb0;
+  background: #fafbf9b0;
 }
 header .wrap {
   height: 91px;
@@ -156,7 +159,7 @@ nav button {
   gap: 9px;
 }
 nav .active {
-  background: #dde5b6;
+  background: var(--sage);
   color: var(--red);
   font-weight: 600;
 }
@@ -175,7 +178,7 @@ nav .active {
   right: 9px;
   top: 6px;
   border-radius: 50%;
-  background: #a98467;
+  background: var(--muted);
   width: 9px;
   height: 9px;
   border: 1.5px solid white;
@@ -187,7 +190,7 @@ h1 {
   font-size: clamp(42px, 4.1vw, 60px);
   font-weight: 500;
   letter-spacing: -0.06em;
-  color: #6c584c;
+  color: var(--ink);
   line-height: 1.13;
 }
 h1 em {
@@ -203,7 +206,7 @@ h1 svg {
 .dateNav button {
   border: 1px solid var(--line);
   border-radius: 30px;
-  background: #faf8ef;
+  background: var(--surface);
   padding: 0 9px;
   min-height: 39px;
   font-size: 14px;
@@ -224,18 +227,18 @@ h1 svg {
 .focus {
   border: 1px solid var(--line);
   border-radius: 21px;
-  background: #faf8ef;
-  box-shadow: 0 3px 7px #6c584c04;
+  background: var(--surface);
+  box-shadow: 0 3px 7px #373d2004;
 }
 .capture {
   padding: 0 15px 0 23px;
   height: 77px;
   gap: 10px;
-  background: #faf8ef;
-  box-shadow: 0 3px 10px #6c584c08;
+  background: var(--surface);
+  box-shadow: 0 3px 10px #373d2008;
 }
 .magic.lucide {
-  stroke: #6c584c;
+  stroke: var(--ink);
   width: 26px;
   height: 26px;
 }
@@ -249,13 +252,13 @@ h1 svg {
   padding: 6px;
 }
 .capture:focus-within {
-  border-color: #adc178;
+  border-color: var(--olive);
 }
 .capture input::placeholder {
-  color: #6c584c;
+  color: var(--ink);
 }
 .capture button {
-  color: #6c584c;
+  color: var(--ink);
 }
 .capture .lucide {
   width: 23px;
@@ -264,7 +267,7 @@ h1 svg {
 .capture .submit,
 .primary {
   background: var(--red);
-  color: #faf8ef;
+  color: var(--surface);
   border-radius: 40px;
 }
 .capture .submit {
@@ -273,7 +276,7 @@ h1 svg {
 }
 .capture .submit:hover,
 .primary:hover {
-  background: #6c584c;
+  background: var(--ink);
   color: white;
 }
 .listening {
@@ -282,13 +285,13 @@ h1 svg {
 .focus {
   position: relative;
   isolation: isolate;
-  background: #dde5b6 url('/grain.svg');
+  background: var(--sage) url('/grain.svg');
   margin: 32px 0 36px;
   padding: 34px 34px 32px;
-  border-color: #adc178;
-  box-shadow: 0 3px 5px #6c584c05;
+  border-color: var(--olive);
+  box-shadow: 0 3px 5px #373d2005;
   border-radius: 19px;
-  color: #6c584c;
+  color: var(--ink);
   min-height: 272px;
   display: flex;
   align-items: flex-start;
@@ -303,8 +306,8 @@ h1 svg {
   left: calc(50% - 62px);
   transform: rotate(-5deg);
   background:
-    repeating-linear-gradient(90deg, #6c584c3a 0px 8px, transparent 8px 16px),
-    repeating-linear-gradient(#a9846740 0px 8px, #f0ead2aa 8px 16px);
+    repeating-linear-gradient(90deg, #373d203a 0px 8px, transparent 8px 16px),
+    repeating-linear-gradient(#76615340 0px 8px, #eff1edaa 8px 16px);
   clip-path: polygon(
     0 0,
     100% 0,
@@ -364,7 +367,7 @@ h1 svg {
 }
 .meta {
   max-width: 62%;
-  color: #6c584c;
+  color: var(--ink);
   gap: 8px;
   font-size: 15px;
   white-space: nowrap;
@@ -391,14 +394,14 @@ h1 svg {
 .meta i {
   height: 4px;
   width: 4px;
-  background: #adc178;
+  background: var(--olive);
   border-radius: 50%;
   margin: 0 5px;
   flex: none;
 }
 .actions {
   gap: 12px;
-  color: #6c584c;
+  color: var(--ink);
 }
 .actions button,
 .primary {
@@ -438,7 +441,7 @@ h1 svg {
 }
 .event span {
   font-size: 14px;
-  color: #6c584c;
+  color: var(--ink);
   width: 80px;
   font-weight: 500;
   flex: none;
@@ -452,20 +455,20 @@ h1 svg {
 .help button .lucide {
   margin-left: auto;
   width: 17px;
-  color: #6c584c;
+  color: var(--ink);
 }
 .line {
   height: 23px;
   width: 4px;
   flex: none;
   border-radius: 4px;
-  background: #a98467;
+  background: var(--muted);
 }
 .c1 {
-  background: #adc178;
+  background: var(--olive);
 }
 .c2 {
-  background: #adc178;
+  background: var(--olive);
 }
 .calendar,
 .help,
@@ -491,7 +494,7 @@ h1 svg {
 .days b {
   font-size: 12px;
   font-weight: 600;
-  color: #6c584c;
+  color: var(--ink);
   padding: 6px 0;
 }
 .days button {
@@ -502,7 +505,7 @@ h1 svg {
   position: relative;
 }
 .days .dim {
-  color: #adc178;
+  color: var(--olive);
 }
 .days .current {
   color: var(--red);
@@ -511,7 +514,7 @@ h1 svg {
 .days i {
   position: absolute;
   bottom: 0;
-  background: #a98467;
+  background: var(--muted);
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -530,7 +533,7 @@ h1 svg {
   border-radius: 54% 46% 52% 45%;
   transform: rotate(-14deg);
   z-index: -1;
-  background: #dde5b6;
+  background: var(--sage);
 }
 .selected:before {
   transform: rotate(6deg);
@@ -557,14 +560,14 @@ h1 svg {
   border-radius: 0;
 }
 .help svg:first-child {
-  color: #6c584c;
+  color: var(--ink);
   width: 33px;
 }
 .help button:nth-child(3) svg:first-child {
-  color: #6c584c;
+  color: var(--ink);
 }
 .help button:last-child svg:first-child {
-  color: #adc178;
+  color: var(--olive);
 }
 .foot {
   font-size: 13px;
@@ -597,10 +600,10 @@ dialog {
   border-radius: 23px;
   width: min(92vw, 450px);
   padding: 0;
-  box-shadow: 0 14px 80px #6c584c44;
+  box-shadow: 0 14px 80px #373d2044;
 }
 dialog::backdrop {
-  background: #6c584c50;
+  background: #373d2050;
   backdrop-filter: blur(3px);
 }
 .sheet {
@@ -642,7 +645,7 @@ dialog::backdrop {
 }
 p,
 .callout {
-  color: #6c584c;
+  color: var(--ink);
   line-height: 1.6;
 }
 .callout,
@@ -702,7 +705,7 @@ hr {
   padding: 11px clamp(9px, 1.1vw, 18px);
   width: max-content;
   font-size: 14px;
-  box-shadow: 0 6px 20px #6c584c22;
+  box-shadow: 0 6px 20px #373d2022;
   z-index: 4;
 }
 .floating {
@@ -755,7 +758,7 @@ hr {
     bottom: 0;
     left: 0;
     width: 100%;
-    background: #faf8ef;
+    background: var(--surface);
     border-top: 1px solid var(--line);
     justify-content: space-evenly;
     z-index: 3;

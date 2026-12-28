@@ -35,7 +35,7 @@
   max-height: min(42vh, 320px);
   overflow: auto;
   overscroll-behavior: contain;
-  background: #faf8ef;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
@@ -74,8 +74,8 @@
   color: var(--pine);
 }
 .app-log .log-warning {
-  background: #f0ead2;
-  color: #6c584c;
+  background: var(--paper);
+  color: var(--ink);
 }
 .app-log-body p {
   margin: 12px 4px 0;

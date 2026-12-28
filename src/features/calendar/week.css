@@ -1,14 +1,14 @@
 .week-view {
-  --wk-forest: #6c584c;
+  --wk-forest: var(--ink);
   color: var(--wk-forest);
   padding: 40px 0 52px;
 }
 .week-view button:hover {
-  background: #6c584c0d;
+  background: #373d200d;
   color: var(--wk-forest);
 }
 .week-view button:focus-visible {
-  outline: 2px solid #6c584c;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .wk-head,
@@ -40,11 +40,11 @@
   height: 0.19em;
   z-index: -1;
   transform: rotate(-3deg);
-  background: #dde5b6;
+  background: var(--sage);
   border-radius: 60% 35% 50% 20%;
 }
 .wk-range {
-  color: #6c584c;
+  color: var(--ink);
   font-weight: 500;
   margin-top: 9px;
 }
@@ -53,8 +53,8 @@
 }
 .wk-nav button,
 .week-view .wk-add {
-  border: 1px solid #dde5b6;
-  background: #faf8ef;
+  border: 1px solid var(--sage);
+  background: var(--surface);
   border-radius: 40px;
   font-size: 14px;
   min-width: 40px;
@@ -65,7 +65,7 @@
   padding-inline: 18px;
 }
 .wk-summary {
-  background: #dde5b6;
+  background: var(--sage);
   padding: 17px 24px;
   border-radius: 18px;
   margin-bottom: 16px;
@@ -85,20 +85,20 @@
 .wk-meter {
   flex: 1;
   height: 8px;
-  background: #faf8efbb;
+  background: #fafbf9bb;
   border-radius: 10px;
   overflow: hidden;
 }
 .wk-meter span {
-  background: #6c584c;
+  background: var(--ink);
   height: 100%;
   display: block;
   border-radius: inherit;
   transition: width 0.2s;
 }
 .wk-book {
-  background: #f0ead2 url('/grain.svg');
-  border: 1px solid #f0ead2;
+  background: var(--paper) url('/grain.svg');
+  border: 1px solid var(--paper);
   border-radius: 22px;
   overflow: hidden;
 }
@@ -111,10 +111,10 @@
   min-height: 86px;
 }
 .wk-day + .wk-day {
-  border-top: 1px solid #dde5b6;
+  border-top: 1px solid var(--sage);
 }
 .wk-day[aria-current='date'] {
-  background: #f0ead266;
+  background: #eff1ed66;
 }
 .wk-view {
   justify-content: flex-start;
@@ -142,8 +142,8 @@
   inset: 2px -1px;
   transform: rotate(-9deg);
   border-radius: 60% 48% 49% 42%;
-  border: 1.5px solid #6c584c;
-  background: #dde5b6;
+  border: 1.5px solid var(--ink);
+  background: var(--sage);
   z-index: -1;
 }
 .wk-day[aria-current='date'] .wk-view > span:after {
@@ -183,7 +183,7 @@
   min-height: 54px;
 }
 .wk-items > * + * {
-  border-top: 1px dashed #dde5b6;
+  border-top: 1px dashed var(--sage);
   border-radius: 0;
 }
 .wk-free {
@@ -191,7 +191,7 @@
   justify-content: flex-start;
   font-size: 14px;
   font-weight: 450;
-  color: #6c584c;
+  color: var(--ink);
 }
 .wk-open,
 .wk-event {
@@ -216,13 +216,13 @@
   display: block;
   font-size: 13px;
   font-weight: 450;
-  color: #6c584c;
+  color: var(--ink);
 }
 .wk-open span small {
   margin-top: 3px;
 }
 .wk-event {
-  color: #6c584c;
+  color: var(--ink);
   gap: 17px;
   padding-left: 10px;
 }
@@ -239,13 +239,13 @@
   height: 21px;
   width: 21px;
   border-radius: 50%;
-  border: 1.6px solid #adc178;
+  border: 1.6px solid var(--olive);
   display: grid;
   place-items: center;
 }
 .wk-check[aria-checked='true'] span {
-  background: #6c584c;
-  border-color: #6c584c;
+  background: var(--ink);
+  border-color: var(--ink);
   color: white;
 }
 .wk-check .lucide {
@@ -255,7 +255,7 @@
 }
 .wk-check[aria-checked='true'] + button > span > span {
   text-decoration: line-through;
-  color: #6c584c;
+  color: var(--ink);
 }
 @media (max-width: 760px) {
   .week-view {

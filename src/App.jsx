@@ -94,6 +94,7 @@ const pages = [
 ]
 export default function App() {
   const [db, save] = useState(startData),
+    [showAllStarts, setShowAllStarts] = useState(false),
     [preset, setPreset] = useState(null),
     [workout, setWorkout] = useState(null),
     [guide, setGuide] = useState(''),
@@ -816,6 +817,7 @@ export default function App() {
         preference={db.preference}
         back={() => configure(false)}
         finish={(profile, preference) => {
+          setShowAllStarts(false)
           patch({ profile, preference })
           configure(false)
           navigate(0)
@@ -907,7 +909,7 @@ export default function App() {
                       <svg width="36" height="38" viewBox="0 0 36 38">
                         <path
                           d="M4 17Q6 8 10 3M13 23L26 11M18 31L33 28"
-                          stroke="#a98467"
+                          stroke="#766153"
                           strokeWidth="3.3"
                           strokeLinecap="round"
                           fill="none"
@@ -930,6 +932,8 @@ export default function App() {
                   {captureBox}
                   <Shortcuts
                     priorities={db.profile?.areas}
+                    expanded={showAllStarts}
+                    onExpand={setShowAllStarts}
                     start={startPreset}
                     disabled={busy}
                   />

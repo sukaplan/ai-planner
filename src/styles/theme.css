@@ -19,23 +19,23 @@
 .reset-options button:hover,
 .reset-options button:focus-visible {
   background: var(--sage);
-  border-color: #adc178;
+  border-color: var(--olive);
 }
 .office button[aria-pressed='true'] {
-  color: #faf8ef;
+  color: var(--surface);
   background: var(--pine);
   border-color: var(--pine);
   font-weight: 650;
 }
 .when-tabs button[aria-pressed='true'] {
-  box-shadow: 0 2px 4px #6c584c16;
+  box-shadow: 0 2px 4px #373d2016;
 }
 .checkline input:focus-visible + .tick {
-  outline-color: #6c584c;
+  outline-color: var(--ink);
 }
 .date-badge,
 .option.empty-schedule {
-  background: #faf8ef;
+  background: var(--surface);
 }
 .reset-label,
 .option.empty-schedule,
@@ -50,10 +50,10 @@
   color: var(--muted);
 }
 .heading h1 svg path {
-  stroke: #a98467;
+  stroke: var(--muted);
 }
 .workline .warn {
-  color: #6c584c;
+  color: var(--ink);
 }
 .medal,
 .reset-options button span {
@@ -62,22 +62,22 @@
 .medal.m1,
 .reset-options button:nth-child(2n) span {
   background: var(--sky);
-  color: #6c584c;
+  color: var(--ink);
 }
 .medal.m2 {
-  background: #f0ead2;
-  color: #6c584c;
+  background: var(--paper);
+  color: var(--ink);
 }
 .goal-paper {
-  background: linear-gradient(180deg, #dde5b6, #faf8ef 176px);
-  border-color: #adc178;
+  background: linear-gradient(180deg, var(--sage), var(--surface) 176px);
+  border-color: var(--olive);
 }
 .goal-links,
 .checkline {
   border-color: var(--line);
 }
 .tick {
-  border-color: #adc178;
+  border-color: var(--olive);
 }
 .achieved .tick,
 .reset-bar .inked,
@@ -87,30 +87,30 @@
 .day-won,
 .recovery,
 .celebrate {
-  background: #f0ead2;
+  background: var(--paper);
 }
 .reset-bar i,
 .meter .rail,
 .when-tabs {
-  background: #dde5b6;
+  background: var(--sage);
 }
 .reset-options button {
-  box-shadow: 0 2px 4px #6c584c08;
+  box-shadow: 0 2px 4px #373d2008;
 }
 .reset-note {
-  background: url('/grain.svg'), linear-gradient(135deg, #f0ead2, #dde5b6);
+  background: url('/grain.svg'), linear-gradient(135deg, var(--paper), var(--sage));
   box-shadow:
-    0 3px 0 #dde5b6,
-    0 8px 16px #6c584c0c;
-  border-color: #dde5b6;
+    0 3px 0 var(--sage),
+    0 8px 16px #373d200c;
+  border-color: var(--sage);
   color: var(--ink);
 }
 .reset-note::before {
-  border-color: #6c584c55;
+  border-color: #373d2055;
 }
 .reset-note small {
-  color: #6c584c;
-  border-color: #6c584c44;
+  color: var(--ink);
+  border-color: #373d2044;
 }
 .reset-note img {
   width: 41px;
@@ -154,13 +154,17 @@
     height: 29px;
   }
 }
-:root{--ink:#6c584c;--pine:#6c584c;--sage:#dde5b6;--sky:#dde5b6;--gold:#f0ead2;--paper:#f0ead2;--line:#c9c3a8;--muted:#6c584c}
-.quick-grid button,.day-list.panel,.panel,.pg-goals,.pg-badge{background-color:#faf8ef}
-.pg-level{background-color:#6c584c;color:#f0ead2}
-.pg-meter>span,.xp-rail span,.daily-status i{background:#adc178}
-.primary{background:#6c584c;color:#faf8ef}
-.primary:hover{background:#59483e}
-.cover{background:linear-gradient(100deg,#6c584c,#8b7260 12%,#6c584c 95%)}
-.journal{background:#6c584c}
-.cover-title span,.edition{background:none;color:#f0ead2;-webkit-text-fill-color:#f0ead2}
+.quick-grid button,.day-list.panel,.panel,.pg-goals,.pg-badge{background-color:var(--surface)}
+.pg-level{background-color:var(--ink);color:var(--paper)}
+.primary{background:var(--ink);color:var(--surface)}
+.primary:hover{background:#292e18}
+.cover{background:linear-gradient(100deg,var(--ink),#717744 12%,var(--ink) 95%)}
+.journal{background:var(--ink)}
+.cover-title span,.edition{background:none;color:var(--paper);-webkit-text-fill-color:var(--paper)}
 .brand img{width:38px}
+
+.tile-art, .calendar .selected, .answers .token {
+  background-color: var(--dry-sage);
+  color: var(--ink);
+}
+.quick-grid button:hover { background-color: var(--paper); }

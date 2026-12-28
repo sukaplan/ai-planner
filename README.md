@@ -43,6 +43,20 @@ Each goal has checkable steps and a progress meter. Check off in any order and u
 
 Plans and checkmarks stay in this browser. The planner considers up to 24 recent check-offs by step size and time of day for adaptive suggestions. Me offers profile edits, memory reset and data removal. Browser voice recognition may use the browser vendor's speech service.
 
+## Deploy AI with GitHub Actions and Render
+
+This deployment serves both the planner and its API from a new Render URL. It leaves the ChatGPT Sites beta unchanged. Existing browser data stays on the original origin. The workflow runs manually from main and never publishes a key to the client.
+
+1. Merge the deployment files into main. In [Render](https://dashboard.render.com/), select **New → Blueprint**. Connect GitHub and choose **sukaplan/ai-planner**, branch **main**. Apply the root `render.yaml`. Wait for the first deploy. Local planning works before connecting the key. Use the Node web service, not a static site.
+2. In [Actions secrets](https://github.com/sukaplan/ai-planner/settings/secrets/actions), save the existing OpenAI key as **OPENAI_API_KEY** if missing. Save a [Render API key](https://dashboard.render.com/u/settings#api-keys) as **RENDER_API_KEY**. Use trusted account credentials with access only to the intended resources where possible. A Render API key can manage other services available to that account.
+3. In [Actions variables](https://github.com/sukaplan/ai-planner/settings/variables/actions), set **RENDER_SERVICE_ID** to the service ID starting with `srv-` from its dashboard URL. Optionally set **PLANNER_MODEL**. Never store either API key under Variables. The workflow also accepts secrets and variables scoped to the GitHub environment named **production**. Environment secrets override repository secrets. Restrict that environment to main and enable required reviews where available.
+4. Open [Actions → Planner AI](https://github.com/sukaplan/ai-planner/actions/workflows/planner-ai.yml), select **Run workflow** on **main**. Leave the checkbox clear to test model visibility only. Select **Sync the key** to send the OpenAI key and model to the specified Render service and deploy the checked commit. Repeat after changes or key rotation. Auto-deploy is disabled. The workflow updates only those two service settings. If deployment fails, check Render events before retrying because settings may already have changed.
+5. Open the Render service URL. Check that `/api/config` reports `{"available":true}`. Try **Job applications → Generate with AI** using a sample goal. This last step consumes API credits. A model lookup requires model read permission and cannot verify generation permission or billing.
+
+### Before sharing the Render URL
+
+The server has no sign-in or invite gate. Anyone who can reach the endpoint can spend the owner's credits. The existing shared limits are five attempts per minute and 40 per rolling day per process, including failures. Restarts reset them. They do not guarantee a dollar cap. Use a single instance, monitor OpenAI usage, and add persistent abuse controls before a broad launch. Free instances can sleep and lose local server logs and reminder subscriptions on restart. Browser plans stay on the device.
+
 ## Optional AI
 
 For the local version, place OPENAI_API_KEY in a private .env file alongside package.json on your own computer. For a hosted preview set it as a server secret. Restart the server and enable AI planning under Settings. Never upload the .env file or share your key. Model selection uses PLANNER_MODEL with gpt-6-luna as the default. Model access, pricing and credits depend on the connected project.

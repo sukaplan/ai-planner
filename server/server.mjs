@@ -1,3 +1,4 @@
+import { readConfig } from './config.mjs'
 import { setupPush } from './push.mjs'
 import { randomBytes } from 'node:crypto'
 import { createDiagnostics } from './diagnostics.mjs'
@@ -101,7 +102,7 @@ async function generate(
   sessions,
   trace,
 ) {
-  const model = process.env.PLANNER_MODEL || 'gpt-6-luna'
+  const model = readConfig().model
   const signal = AbortSignal.timeout(18000)
   try {
     const response = await request(
@@ -205,7 +206,7 @@ async function generate(
 
 export function plannerServer({
   dist = resolve(import.meta.dirname, '../dist'),
-  apiKey = process.env.OPENAI_API_KEY?.trim(),
+  apiKey = readConfig().apiKey,
   request = fetch,
   pushOptions,
   record = createDiagnostics(),
@@ -353,7 +354,9 @@ export function plannerServer({
   return server
 }
 
-if (import.meta.main)
-  plannerServer().listen(3000, '0.0.0.0', () =>
-    console.log('Planner listening on port 3000'),
+if (import.meta.main) {
+  const { port } = readConfig()
+  plannerServer().listen(port, '0.0.0.0', () =>
+    console.log('Planner listening on port ' + port),
   )
+}

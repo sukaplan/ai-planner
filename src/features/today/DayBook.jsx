@@ -419,6 +419,7 @@ export function Level({ stats, open }) {
 }
 
 export function DayTasks({
+  dayRecords = [],
   goals,
   day,
   now,
@@ -442,6 +443,7 @@ export function DayTasks({
             <ChevronRight />
           </button>
         </div>
+        {dayRecords}
         {rows.length > 0 ? (
           <>
             <div className="daily-status">
@@ -521,7 +523,7 @@ export function DayTasks({
               </div>
             )}
           </>
-        ) : (
+        ) : dayRecords.length ? null : (
           <div className="today-free">
             <span>
               <Sun />

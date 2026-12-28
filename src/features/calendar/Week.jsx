@@ -1,3 +1,5 @@
+import { contains } from '../../lib/dates.mjs'
+import { HistoryEntry } from './History.jsx'
 import React from 'react'
 import {
   CalendarDays,
@@ -62,6 +64,8 @@ export default function Week({
   setDay,
   now,
   goals,
+  records = [],
+  openRecord,
   events,
   openGoal,
   toggle,
@@ -71,7 +75,11 @@ export default function Week({
   const monday = shift(day, -weekday(day))
   const days = Array.from({ length: 7 }, (_, i) => {
     const k = shift(monday, i)
-    return { k, items: entries(k, goals, events) }
+    return {
+      k,
+      notes: records.filter((r) => contains(r, k)),
+      items: entries(k, goals, events),
+    }
   })
   const all = days.flatMap((d) => d.items)
   const tasks = all.filter((t) => t.goal)
@@ -129,7 +137,7 @@ export default function Week({
         </span>
       </div>
       <div className="wk-book">
-        {days.map(({ k, items }) => (
+        {days.map(({ k, items, notes }) => (
           <section
             className="wk-day"
             data-date={k}
@@ -152,7 +160,14 @@ export default function Week({
               </div>
             </button>
             <div className="wk-items">
-              {items.length === 0 && (
+              {notes.map((record) => (
+                <HistoryEntry
+                  key={record.id}
+                  record={record}
+                  open={openRecord}
+                />
+              ))}
+              {!notes.length && items.length === 0 && (
                 <button
                   className="wk-free"
                   onClick={() => {

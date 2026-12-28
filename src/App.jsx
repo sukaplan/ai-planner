@@ -2,7 +2,8 @@ import Diagnostics from './features/profile/Diagnostics.jsx'
 import { recordClient, clearClientLogs } from './services/clientLog.mjs'
 import { requestJSON } from './services/apiClient.mjs'
 import React, { useEffect, useState, useRef } from 'react'
-import { planningDates } from './lib/planningDates.mjs'
+import { HistoryEntry, NoteEditor } from './features/calendar/History.jsx'
+import { planningDates, startRecord } from './lib/planningDates.mjs'
 import {
   Sun,
   CalendarDays,
@@ -119,6 +120,33 @@ export default function App() {
     toast = useRef(),
     dbRef = useRef(db)
   const patch = (obj) => save((old) => ({ ...old, ...obj }))
+  const records = db.records || []
+  const datesForInput = planningDates(day, periodDraft, now)
+  const openRecord = (record) => {
+    edit(record)
+    show('record')
+  }
+  const dayRecords = records
+    .filter((record) => contains(record, day))
+    .map((record) => (
+      <HistoryEntry key={record.id} record={record} open={openRecord} />
+    ))
+  function logEntry(text, period) {
+    const record = { ...period, id: id(), text }
+    save((old) => ({ ...old, records: [record, ...(old.records || [])] }))
+    type('')
+    planFor(null)
+    viewDay(period.day)
+    notify('Logged · ' + labelWindow(period))
+  }
+  function withStartRecord(old, created) {
+    const record = startRecord(created, now)
+    return record ? { records: [record, ...(old.records || [])] } : {}
+  }
+  function selectDay(value) {
+    planFor(null)
+    setDay(value)
+  }
   const gap = day === now && shift(db.last, 7) <= now
   const goals = db.goals.map((a) => displayGoal(a, day))
   const active = goals.filter((a) =>
@@ -141,12 +169,17 @@ export default function App() {
   }
   const startPreset = (p) => {
     tell('')
+    if (datesForInput.record) {
+      type(p.title)
+      capture.current?.focus()
+      return
+    }
     if (p.category === 'Health')
       setWorkout({
         text: p.title,
-        start: planningDates(day, periodDraft, now).day,
-        end: planningDates(day, periodDraft, now).window?.end,
-        startedOn: planningDates(day, periodDraft, now).startedOn,
+        start: datesForInput.day,
+        end: datesForInput.window?.end,
+        startedOn: datesForInput.startedOn,
         fromPreset: true,
       })
     else setPreset(p)
@@ -184,7 +217,7 @@ export default function App() {
     setGuide('')
     setWorkout(null)
     setPage(i)
-    if (i !== 1) setDay(today())
+    if (i !== 1 && i !== 3) selectDay(today())
     close()
     window.scrollTo(0, 0)
   }
@@ -395,6 +428,7 @@ export default function App() {
     save((prev) => ({
       ...prev,
       last: now,
+      ...(!old && withStartRecord(prev, a)),
       goals: [a, ...prev.goals.filter((x) => x.id !== a.id)],
     }))
     navigate(0)
@@ -471,17 +505,25 @@ export default function App() {
       return
     }
     type('')
+    // A selected historical day wins over dates, events and intentions in the note.
+    if (datesForInput.record) return logEntry(s, datesForInput.record)
     const intent = supportMode(s)
     const selected = periodDraft || inferWindow(s, day)
     const when = selected ? firstDay(selected, now) : flexibleDay(s, day)
+    const dates = planningDates(when, selected, now)
+    if (dates.record) return logEntry(s, dates.record)
     if (
       workoutIntent(s) &&
       !progress(s) &&
       (!intent || intent === 'restart') &&
       !/(haven.t|missed|fell off|stopped|last week|been weeks)/i.test(s)
     ) {
-      const dates = planningDates(when, selected, now)
-      setWorkout({ text: s, start: dates.day, end: dates.window?.end, startedOn: dates.startedOn })
+      setWorkout({
+        text: s,
+        start: dates.day,
+        end: dates.window?.end,
+        startedOn: dates.startedOn,
+      })
       window.scrollTo(0, 0)
       return
     }
@@ -508,7 +550,7 @@ export default function App() {
       eventForm(selected ? { ...appointment, day: selected.day } : appointment)
       return
     }
-    if (progress(s) && active.length) {
+    if (!selected && day === now && progress(s) && active.length) {
       openGoal(match(s) || focus || active[0], 'progress')
       return
     }
@@ -523,6 +565,7 @@ export default function App() {
   }
   async function addPlan(s, when, selected, useAI) {
     const dates = planningDates(when, selected, today())
+    if (dates.record) return logEntry(s, dates.record)
     when = dates.day
     selected = dates.window
     type('')
@@ -585,6 +628,7 @@ export default function App() {
       ...old,
       last: now,
       tokens: (old.tokens || 0) + used,
+      ...withStartRecord(old, created),
       goals: [created, ...old.goals],
     }))
     setPage(0)
@@ -666,12 +710,30 @@ export default function App() {
           </button>
         )}
       </div>
+      {datesForInput.record ? (
+        <p className="history-hint" role="status">
+          Save as a completed note for {labelWindow(datesForInput.record)}.
+        </p>
+      ) : datesForInput.startedOn ? (
+        <p className="history-hint" role="status">
+          Started {fmt(datesForInput.startedOn)}. New tasks begin today.
+        </p>
+      ) : null}
     </>
   )
   const calendar = (
     <Calendar
       overview={page === 3}
-      {...{ day, setDay, events, now, active: db.goals, jump, openGoal }}
+      {...{
+        day,
+        setDay: selectDay,
+        records,
+        events,
+        now,
+        active: db.goals,
+        jump,
+        openGoal,
+      }}
     />
   )
   const agenda = (
@@ -809,11 +871,14 @@ export default function App() {
         <CalendarDays />
         <span>Jump to date</span>
       </button>
-      <button aria-label="Previous day" onClick={() => setDay(shift(day, -1))}>
+      <button
+        aria-label="Previous day"
+        onClick={() => selectDay(shift(day, -1))}
+      >
         <ChevronLeft />
       </button>
-      <button onClick={() => setDay(now)}>Today</button>
-      <button aria-label="Next day" onClick={() => setDay(shift(day, 1))}>
+      <button onClick={() => selectDay(now)}>Today</button>
+      <button aria-label="Next day" onClick={() => selectDay(shift(day, 1))}>
         <ChevronRight />
       </button>
     </div>
@@ -869,6 +934,7 @@ export default function App() {
               save((prev) => ({
                 ...prev,
                 last: now,
+                ...withStartRecord(prev, a),
                 goals: [a, ...prev.goals],
               }))
               navigate(0)
@@ -962,6 +1028,7 @@ export default function App() {
                   <DayTasks
                     {...{
                       goals,
+                      dayRecords,
                       day,
                       now,
                       toggle,
@@ -985,7 +1052,9 @@ export default function App() {
               <Week
                 {...{
                   day,
-                  setDay,
+                  setDay: selectDay,
+                  records,
+                  openRecord,
                   now,
                   events,
                   openGoal,
@@ -1003,6 +1072,17 @@ export default function App() {
               <div className="layout calendarView">
                 <div>{calendar}</div>
                 <aside>
+                  {dayRecords}
+                  {day < now && (
+                    <button
+                      className="option"
+                      onClick={() =>
+                        openRecord({ day, end: day, kind: 'day', text: '' })
+                      }
+                    >
+                      <Plus /> Add past note
+                    </button>
+                  )}
                   {agenda}
                   {goalList(
                     goals.filter((a) => tasksOn(a, day).length),
@@ -1082,6 +1162,41 @@ export default function App() {
       )}
       {modal && (
         <Sheet close={close} key={modal}>
+          {modal === 'record' && (
+            <NoteEditor
+              record={draft}
+              onSave={(updated) => {
+                patch({
+                  records: updated.id
+                    ? records.map((item) =>
+                        item.id === updated.id ? updated : item,
+                      )
+                    : [{ ...updated, id: id() }, ...records],
+                })
+                close()
+                notify('Note saved')
+              }}
+              remove={() => show('removeRecord')}
+            />
+          )}
+          {modal === 'removeRecord' && (
+            <>
+              <h2>Remove this note?</h2>
+              <p>{labelWindow(draft)} · Your tasks will stay unchanged.</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  patch({
+                    records: records.filter((item) => item.id !== draft.id),
+                  })
+                  close()
+                }}
+              >
+                Remove note
+              </button>
+              <button onClick={() => show('record')}>Cancel</button>
+            </>
+          )}
           {modal === 'aiChoice' && (
             <div className="replan">
               <h2>Use AI for your plans?</h2>
@@ -1134,7 +1249,7 @@ export default function App() {
               day={jumpDay}
               onCancel={close}
               onSave={(v) => {
-                setDay(v.day)
+                selectDay(v.day)
                 close()
               }}
             />
@@ -1163,6 +1278,33 @@ export default function App() {
               </button>
             </>
           )}
+          {modal === 'archiveGoal' && g && (
+            <>
+              <h2>Mark this plan complete?</h2>
+              <p>
+                All steps will be marked done for {labelWindow(draft)}. Your
+                original plan and its steps will stay in Progress.
+              </p>
+              <button
+                className="primary"
+                onClick={() => {
+                  update(g, {
+                    day: draft.day,
+                    window: draft,
+                    done: g.steps.map(() => true),
+                    scheduled: undefined,
+                    startedOn: undefined,
+                  })
+                  selectDay(draft.day)
+                  notify('Plan marked complete')
+                  close()
+                }}
+              >
+                Mark complete and log
+              </button>
+              <button onClick={() => show('reschedule')}>Cancel</button>
+            </>
+          )}
           {modal === 'reschedule' && g && (
             <When
               day={g.day}
@@ -1171,6 +1313,11 @@ export default function App() {
               onSave={(v) => {
                 const when = firstDay(v, now)
                 const dates = planningDates(when, v, now)
+                if (dates.record) {
+                  edit(dates.record)
+                  show('archiveGoal')
+                  return
+                }
                 update(g, {
                   window: dates.window,
                   day: dates.day,
@@ -1178,7 +1325,16 @@ export default function App() {
                   scheduled: undefined,
                   skips: 0,
                 })
-                setDay(dates.day)
+                if (
+                  dates.startedOn &&
+                  !g.startedOn &&
+                  !records.some((item) => item.id === g.id)
+                ) {
+                  patch(
+                    withStartRecord(db, { ...g, startedOn: dates.startedOn }),
+                  )
+                }
+                selectDay(dates.day)
                 close()
                 notify('Plan updated · ' + labelWindow(dates.window))
               }}

@@ -1,0 +1,32 @@
+.workout-push {
+  padding: 15px 0;
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.workout-push > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.workout-push strong {
+  font-weight: 550;
+}
+.workout-push .lucide {
+  width: 18px;
+  color: var(--red);
+}
+.workout-push p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.workout-push button {
+  flex-shrink: 0;
+  font-size: 14px;
+  border-radius: 30px;
+  margin-left: auto;
+  background: var(--rose);
+  color: var(--red);
+  padding: 6px 14px;
+}

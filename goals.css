@@ -1,0 +1,404 @@
+.workbook {
+  max-width: 680px;
+  margin: 30px auto 70px;
+}
+.workback {
+  font-size: 14px;
+  padding-left: 0;
+  color: var(--red);
+}
+.workpaper {
+  padding: 42px;
+  position: relative;
+  margin-top: 25px;
+}
+.workpaper h1 {
+  font-size: clamp(33px, 4vw, 46px);
+  text-wrap: balance;
+  letter-spacing: -0.055em;
+}
+.workpaper h1 em {
+  color: var(--red);
+}
+.workpaper p {
+  font-size: 15px;
+}
+.workpaper h3 {
+  margin-top: 26px;
+}
+.workline,
+.counter,
+.exact-time,
+.office,
+.work-repeats,
+.goal-links,
+.celebrate,
+.meter,
+.checkline,
+.checkline label,
+.recovery {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.workline {
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.workline b {
+  font-weight: 600;
+}
+.workline small,
+.actionText small {
+  display: block;
+  color: #6c584c;
+  font-size: 14px;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.counter,
+.preview-line select {
+  margin-left: auto;
+  flex: none;
+}
+.counter {
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.counter strong {
+  min-width: 20px;
+  text-align: center;
+}
+.counter button,
+.medal {
+  display: grid;
+  place-items: center;
+  color: var(--red);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  padding: 0;
+  background: #f0ead2;
+  flex: none;
+}
+.counter button {
+  background: #faf8ef;
+  border: 1px solid #f0ead2;
+}
+.counter button:hover {
+  background: var(--rose);
+}
+.counter button:disabled {
+  opacity: 0.36;
+}
+.counter .lucide,
+.goal-links .lucide {
+  width: 16px;
+}
+.medal {
+  width: 45px;
+  height: 45px;
+}
+.m1 {
+  background: #dde5b6;
+  color: #6c584c;
+}
+.m2 {
+  background: #f0ead2;
+  color: #6c584c;
+}
+.summary {
+  font-size: 14px;
+  border: none;
+  color: var(--red);
+}
+.office {
+  gap: 6px;
+}
+.office button {
+  flex: 1;
+  background: #faf8ef;
+  border: 1px solid #f0ead2;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.office button[aria-pressed='true'] {
+  background: #f0ead2;
+  border-color: #a98467;
+  color: var(--red);
+}
+.exact-time {
+  margin: 20px 0 4px;
+  font-weight: 550;
+}
+.exact-time input {
+  width: 130px;
+  margin-left: auto;
+}
+.work-repeats {
+  align-items: flex-start;
+}
+.workline select {
+  width: 102px;
+  font-size: 14px;
+  margin-top: 0;
+}
+.workline .warn {
+  color: var(--red);
+  font-weight: 600;
+}
+.workpaper .continue {
+  width: 100%;
+  margin-top: 12px;
+}
+.goal-paper {
+  position: relative;
+  border-color: #f0ead2;
+  margin: 26px 0;
+  background: linear-gradient(180deg, #f0ead2, #faf8ef 170px);
+  padding: 17px 27px 10px;
+  overflow-wrap: anywhere;
+}
+.goal-paper h2 {
+  font-size: clamp(26px, 2.4vw, 34px);
+  margin: 8px 0 16px;
+  text-wrap: balance;
+}
+.meter {
+  font-size: 13px;
+  color: #6c584c;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.meter b {
+  color: var(--red);
+  font-weight: 650;
+}
+.meter .rail {
+  height: 8px;
+  border-radius: 12px;
+  background: #f0ead2;
+  flex: 1;
+  overflow: hidden;
+  min-width: 36px;
+}
+.rail span {
+  display: block;
+  height: 100%;
+  background: #6c584c;
+  border-radius: 12px;
+  transition: width 0.4s;
+}
+.checklist {
+  margin: 17px 0 0;
+}
+.checkline {
+  border-top: 1px solid #f0ead2;
+  gap: 6px;
+}
+.checkline label {
+  flex: 1;
+  position: relative;
+  margin: 0;
+  padding: 16px 0;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.checkline input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.tick {
+  border: 1.5px solid #a98467;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+  flex: none;
+  background: #faf8ef;
+}
+.checkline input:focus-visible + .tick {
+  outline: 2px solid #6c584c;
+  outline-offset: 3px;
+}
+.actionText small {
+  font-size: 13px;
+  font-weight: 450;
+  margin: 2px 0 4px;
+}
+.actionText {
+  min-width: 0;
+}
+.estimate {
+  margin-left: auto;
+  color: #6c584c;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.achieved .tick {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+.achieved .tick .lucide {
+  width: 16px;
+  stroke-width: 3px;
+}
+.achieved .estimate .lucide {
+  color: #6c584c;
+  width: 19px;
+  animation: win 0.45s ease-out;
+}
+@keyframes win {
+  0% {
+    transform: scale(0.35) rotate(-60deg);
+  }
+  60% {
+    transform: scale(1.45) rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .achieved .estimate .lucide {
+    animation: none;
+  }
+  .rail span {
+    transition: none;
+  }
+}
+.achieved .actionText {
+  color: #6c584c;
+}
+.celebrate,
+.recovery {
+  background: #f0ead2;
+  color: var(--red);
+  border-radius: 14px;
+  padding: 13px;
+  margin-top: 15px;
+  font-size: 15px;
+}
+.recovery {
+  justify-content: space-between;
+}
+.goal-links {
+  border-top: 1px solid #f0ead2;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 5px;
+}
+.goal-links button {
+  font-size: 14px;
+  padding: 5px 0;
+  color: var(--red);
+  gap: 5px;
+}
+.goal-row .meter {
+  display: flex;
+  margin-top: 7px;
+}
+.goal-row .meter span {
+  flex: none;
+}
+.goal-row .meter .rail {
+  flex: 1;
+}
+.sheet .checkline label {
+  font-size: 14px;
+}
+.sheet .checkline button {
+  padding: 4px;
+}
+.sheet .checkline button svg {
+  width: 15px;
+}
+.sheet .checkline .estimate {
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .workbook {
+    margin: 17px auto;
+  }
+  .workpaper {
+    padding: 30px 17px 20px;
+  }
+  .workpaper .eyebrow {
+    font-size: 10px;
+  }
+  .workline {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .workline small {
+    font-size: 12px;
+  }
+  .medal {
+    width: 34px;
+    height: 34px;
+  }
+  .medal .lucide {
+    width: 17px;
+  }
+  .counter {
+    gap: 2px;
+  }
+  .counter button {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+  }
+  .office {
+    gap: 3px;
+  }
+  .office button {
+    font-size: 12px;
+    border-radius: 9px;
+  }
+  .workline select {
+    width: 80px;
+    padding: 7px 3px;
+  }
+  .goal-paper {
+    padding: 14px 16px 7px;
+  }
+  .goal-links button {
+    font-size: 12px;
+  }
+  .checkline label {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .actionText small {
+    font-size: 12px;
+  }
+  .checkline .estimate {
+    font-size: 12px;
+  }
+  .sheet .estimate {
+    display: none;
+  }
+}
+.toast {
+  pointer-events: none;
+}
+.goal-paper .meter {
+  margin-bottom: 8px;
+}
+@media (max-width: 360px) {
+  .plan-controls button {
+    padding: 6px 8px;
+  }
+  .goal-links button {
+    gap: 3px;
+  }
+  .workpaper .workline.preview-line .medal {
+    display: none;
+  }
+}

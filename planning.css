@@ -1,0 +1,164 @@
+.month-link {
+  padding: 0;
+  letter-spacing: inherit;
+  font-weight: inherit;
+}
+.month-link .lucide {
+  width: 15px;
+}
+.plan-controls {
+  margin: 10px 0 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.plan-controls button,
+.date-badge,
+.starters button {
+  font-size: 14px;
+  border-radius: 24px;
+  color: var(--red);
+  gap: 7px;
+  border: 1px solid #f0ead2;
+  padding: 6px 13px;
+  background: #faf8ef;
+}
+.plan-controls svg,
+.date-badge svg,
+.starters svg {
+  width: 16px;
+  height: 16px;
+}
+.plan-controls button.marked,
+.plan-controls button:hover,
+.starters button:hover {
+  background: #f0ead2;
+}
+.date-badge {
+  background: #faf8ef99;
+  border: 0;
+  margin: -15px 0 18px;
+  font-size: 13px;
+}
+.starters {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  flex-wrap: wrap;
+  max-width: 76%;
+  margin-top: 9px;
+}
+.starters button {
+  text-align: left;
+}
+.focus {
+  margin-top: 21px;
+}
+.focus .sketch {
+  width: 24%;
+  right: 5%;
+  top: 46%;
+  transform: translateY(-50%);
+  opacity: 0.95;
+}
+.focus h2,
+.focus .meta {
+  max-width: 72%;
+}
+.dateNav button.jump {
+  padding: 0 14px;
+  color: var(--red);
+}
+.dateNav .jump svg {
+  width: 16px;
+}
+.days .plan-dot {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #adc178;
+}
+.days i + .plan-dot {
+  transform: translateX(7px);
+}
+.upcoming {
+  margin-top: 30px;
+}
+@media (max-width: 1000px) {
+  .dateNav .jump span {
+    display: none;
+  }
+  .dateNav button.jump {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 600px) {
+  .dateNav button.jump {
+    padding: 0 5px;
+  }
+  .heading h1 {
+    font-size: clamp(22px, 6.5vw, 34px);
+  }
+  .focus .sketch {
+    width: 23%;
+    right: 3%;
+    top: 40%;
+  }
+  .focus .meta {
+    max-width: 93%;
+  }
+  .focus h2 {
+    max-width: 76%;
+  }
+  .starters {
+    max-width: 100%;
+  }
+  .starters button,
+  .date-badge,
+  .plan-controls button {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+.month-item {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  font-size: 14px;
+  text-align: left;
+  padding: 12px 2px 0;
+  border-radius: 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.month-item .lucide {
+  width: 17px;
+  color: var(--red);
+}
+.month-item span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.month-item small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+.option.empty-schedule {
+  border: 1px dashed #dde5b6;
+  background: #faf8ef9e;
+  color: #6c584c;
+  border-radius: 13px;
+  justify-content: center;
+  font-size: 14px;
+}
+.option.empty-schedule:hover {
+  background: #f0ead2;
+}
+.empty-schedule .lucide:last-child {
+  margin: 0;
+}
+main.wrap {
+  padding-bottom: 36px;
+}

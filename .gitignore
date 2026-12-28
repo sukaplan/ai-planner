@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env*
+scratch/
+__pycache__/
+.push-data/
+.planner-logs/

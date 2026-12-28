@@ -1,0 +1,39 @@
+.replan p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.replan label {
+  font-weight: 550;
+  margin-top: 20px;
+}
+.replan textarea {
+  margin-top: 8px;
+  font-weight: 400;
+}
+.replan ol {
+  padding: 0;
+  list-style: none;
+}
+.replan li {
+  padding: 12px 0;
+  line-height: 1.35;
+  border-bottom: 1px solid var(--line);
+}
+.replan li small {
+  display: block;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.replan .primary,
+.replan .keep {
+  width: 100%;
+  min-height: 46px;
+}
+.replan .keep {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.replan .callout {
+  background: #f0ead2;
+}

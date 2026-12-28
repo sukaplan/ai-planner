@@ -1,0 +1,30 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "logs": "node diagnostics.mjs",
+    "build": "vite build",
+    "start": "node --use-env-proxy server.mjs",
+    "local": "node --env-file-if-exists=.env local.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/lora": "^6.0.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

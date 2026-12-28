@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --test",
     "logs": "node server/diagnostics.mjs",
-    "build": "vite build",
+    "build": "vite build && node scripts/cache-shell.mjs",
     "start": "node --use-env-proxy server/server.mjs",
     "local": "node --env-file-if-exists=.env server/local.mjs"
   },

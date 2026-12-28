@@ -8,3 +8,10 @@ const recordRuntimeFailure = () =>
 window.addEventListener('error', recordRuntimeFailure)
 window.addEventListener('unhandledrejection', recordRuntimeFailure)
 createRoot(document.getElementById('root')).render(<App />)
+
+// Share one registration with workout reminders. Registration does not request permission.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/push-worker.js').catch(() => {
+    // Private browsing or disabled storage can prevent offline installation.
+  })
+}

@@ -212,14 +212,35 @@ export default function App() {
     }
   }, [db])
   useEffect(() => {
-    requestJSON(
-      'config',
-      '/api/config',
-      {},
-      (data) => typeof data?.available === 'boolean',
-    )
-      .then((j) => api(!!j.available))
-      .catch(() => {})
+    let revision = 0
+    const refresh = async () => {
+      const request = ++revision
+      try {
+        const config = await requestJSON(
+          'config',
+          '/api/config',
+          { signal: AbortSignal.timeout(90000) },
+          (data) => typeof data?.available === 'boolean',
+        )
+        if (request === revision) api(config.available)
+      } catch {
+        if (request === revision) api(false)
+      }
+    }
+    const offline = () => {
+      revision++
+      api(false)
+    }
+    void refresh()
+    window.addEventListener('online', refresh)
+    window.addEventListener('offline', offline)
+    return () => {
+      revision++
+      window.removeEventListener('online', refresh)
+      window.removeEventListener('offline', offline)
+    }
+  }, [])
+  useEffect(() => {
     const check = () => {
       let current = today()
       if (current !== now) {

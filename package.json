@@ -2,13 +2,12 @@
   "name": "workspace",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "logs": "node diagnostics.mjs",
+    "logs": "node server/diagnostics.mjs",
     "build": "vite build",
-    "start": "node --use-env-proxy server.mjs",
-    "local": "node --env-file-if-exists=.env local.mjs"
+    "start": "node --use-env-proxy server/server.mjs",
+    "local": "node --env-file-if-exists=.env server/local.mjs"
   },
   "keywords": [],
   "author": "",

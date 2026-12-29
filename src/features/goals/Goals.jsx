@@ -57,7 +57,7 @@ export function Checklist({ goal: a, onToggle, onEdit }) {
                       day: 'numeric',
                       month: 'short',
                     })}{' '}
-                    · {a.week.time} · {kind}
+                    {a.week.time && ' · ' + a.week.time}{kind && ' · ' + kind}
                   </small>
                 )}
                 {!day && (

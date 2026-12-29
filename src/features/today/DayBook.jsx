@@ -480,7 +480,7 @@ export function DayTasks({
                           {a.week
                             ? timeLabel(a.week.time) +
                               ' · ' +
-                              activities[a.week.kinds[i]]
+                              (activities[a.week.kinds[i]] || a.title)
                             : a.title}{' '}
                           · {adjusted?.minutes || a.steps[i][1]} min
                         </small>

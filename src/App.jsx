@@ -1,4 +1,5 @@
 import Diagnostics from './features/profile/Diagnostics.jsx'
+import { repeatingWeek } from './lib/repeating.mjs'
 import { recordClient, clearClientLogs } from './services/clientLog.mjs'
 import { requestJSON } from './services/apiClient.mjs'
 import React, { useEffect, useState, useRef } from 'react'
@@ -573,7 +574,7 @@ export default function App() {
     const local = localPlan(s)
     let plan = local,
       fallback
-    if (useAI && local.steps.length > 1 && !/\bthen\b|→|->|;|\n/i.test(s)) {
+    if (useAI && !local.repeat && local.steps.length > 1 && !/\bthen\b|→|->|;|\n/i.test(s)) {
       if (available) {
         wait(true)
         try {
@@ -588,7 +589,14 @@ export default function App() {
     const used = plan.tokens || 0
     const created = goal(plan.title, plan.steps, when)
     created.startedOn = dates.startedOn
+    if (local.repeat) {
+      created.week = repeatingWeek(when, local.repeat.count, selected?.end)
+      created.history = {}
+      created.day = created.week.start
+      created.repeat = local.repeat
+    }
     if (selected) created.window = selected
+    else if (created.week) created.window = undefined
     else if (when !== now)
       created.window = { day: when, end: when, kind: 'day' }
     created.done = created.steps.map(() => false)
@@ -603,6 +611,7 @@ export default function App() {
       created.offerAI = true
     if (
       !used &&
+      !local.repeat &&
       !local.language &&
       !local.generic &&
       smallFirst &&
@@ -614,7 +623,7 @@ export default function App() {
       created.done.unshift(false)
     }
     if (
-      !created.window &&
+      !created.week && !created.window &&
       created.steps.length > 1 &&
       !/\b(today|tonight|then)\b|→|->|;/i.test(s)
     ) {
@@ -632,7 +641,7 @@ export default function App() {
       goals: [created, ...old.goals],
     }))
     setPage(0)
-    setDay(when)
+    setDay(created.day)
     notify(
       (fallback ? 'Local plan saved' : used ? 'AI plan saved' : 'Plan added') +
         (created.window ? ' · ' + labelWindow(created.window) : ''),
@@ -1108,7 +1117,7 @@ export default function App() {
                   <ChevronRight />
                 </button>
                 <hr />
-                {weekly.map(reminders)}
+                {weekly.filter(a => !a.week.routine).map(reminders)}
                 <h2>What I’ve learned</h2>
                 <p>
                   {predicted.why ||
@@ -1350,7 +1359,7 @@ export default function App() {
           {modal === 'bell' && (
             <>
               <h2>Reminders</h2>
-              {weekly.map(reminders)}
+              {weekly.filter(a => !a.week.routine).map(reminders)}
               <p>
                 Timed events appear here and alert you while the planner is
                 open.
@@ -1478,6 +1487,7 @@ export default function App() {
               )}
               {g.week ? (
                 <>
+                  {!g.week.routine && (
                   <button
                     className="option"
                     onClick={() => {
@@ -1494,7 +1504,8 @@ export default function App() {
                     <CalendarDays />
                     Edit weekly routine
                   </button>
-                  {reminders(g)}
+                  )}
+                  {g.week.routine ? <p>{g.repeat?.count} sessions per week · {g.repeat?.minutes} minutes each</p> : reminders(g)}
                 </>
               ) : (
                 <button

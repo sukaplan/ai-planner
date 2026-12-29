@@ -27,6 +27,8 @@ import {
   LoaderCircle,
   Trash2,
   Pencil,
+  Pin,
+  PinOff,
   Sparkles,
   CalendarPlus,
 } from 'lucide-react'
@@ -244,6 +246,10 @@ export default function App() {
     }
   }, [db])
   useEffect(() => {
+    if (db.ai !== true) {
+      api(false)
+      return
+    }
     let revision = 0
     const refresh = async () => {
       const request = ++revision
@@ -271,7 +277,7 @@ export default function App() {
       window.removeEventListener('online', refresh)
       window.removeEventListener('offline', offline)
     }
-  }, [])
+  }, [db.ai])
   useEffect(() => {
     const check = () => {
       let current = today()
@@ -555,13 +561,6 @@ export default function App() {
       openGoal(match(s) || focus || active[0], 'progress')
       return
     }
-    const local = localPlan(s)
-    if (available && db.ai == null && (local.generic || local.language)) {
-      type(s)
-      edit({ s, when, selected })
-      show('aiChoice')
-      return
-    }
     await addPlan(s, when, selected, db.ai)
   }
   async function addPlan(s, when, selected, useAI) {
@@ -574,7 +573,12 @@ export default function App() {
     const local = localPlan(s)
     let plan = local,
       fallback
-    if (useAI && !local.repeat && local.steps.length > 1 && !/\bthen\b|→|->|;|\n/i.test(s)) {
+    if (
+      useAI &&
+      !local.repeat &&
+      local.steps.length > 1 &&
+      !/\bthen\b|→|->|;|\n/i.test(s)
+    ) {
       if (available) {
         wait(true)
         try {
@@ -623,7 +627,8 @@ export default function App() {
       created.done.unshift(false)
     }
     if (
-      !created.week && !created.window &&
+      !created.week &&
+      !created.window &&
       created.steps.length > 1 &&
       !/\b(today|tonight|then)\b|→|->|;/i.test(s)
     ) {
@@ -829,25 +834,21 @@ export default function App() {
         <span>
           AI planning
           <small>
-            {available
-              ? 'OpenAI generates checklists from new goal text or workout types and your step size. API usage may cost money.'
-              : 'Local planning only. The running server can’t access an API key.'}
+            When enabled, Yougently sends goal text, planning details and step
+            size to OpenAI to suggest steps.
+            {db.ai && !available && ' Using local steps until AI connects.'}
           </small>
         </span>
         <input
           aria-label="Enable AI"
           type="checkbox"
-          disabled={!available || busy}
-          checked={!!db.ai && available}
+          disabled={busy}
+          checked={!!db.ai}
           onChange={(e) => patch({ ai: e.target.checked })}
         />
       </div>
       <Diagnostics />
-      <p>{db.tokens || 0} model tokens recorded · Local steps use none.</p>
-      <p>
-        Plans and preferences stay in this browser. Voice dictation may use your
-        browser’s speech service.
-      </p>
+      <p>Plans and preferences stay on this device.</p>
       {sample && reset}
       <button className="option" onClick={() => show('erase')}>
         <Trash2 />
@@ -856,7 +857,7 @@ export default function App() {
     </>
   )
   const nav = (
-    <nav>
+    <nav aria-label="Planner">
       {pages.map(([name, Icon], i) => (
         <button
           key={i}
@@ -892,6 +893,45 @@ export default function App() {
       </button>
     </div>
   )
+  if (db.ai == null)
+    return (
+      <main className="ai-welcome">
+        <div className="brand row">
+          <img src="/brand.svg" alt="" />
+          Yougently
+        </div>
+        <section>
+          <div className="ai-mark">
+            <Sparkles />
+          </div>
+          <h1>
+            Use AI to plan
+            <br />
+            your goals?
+          </h1>
+          <p>
+            Turn a goal into steps that fit your week. You can edit each one.
+          </p>
+          <div className="ios-group">
+            <strong>What gets shared</strong>
+            <p>
+              Yougently sends your goal text, planning details and preferred
+              step size to OpenAI for suggestions. Past notes and help
+              reflections stay on this device.
+            </p>
+          </div>
+        </section>
+        <footer>
+          <button className="primary" onClick={() => patch({ ai: true })}>
+            Enable AI planning
+          </button>
+          <button onClick={() => patch({ ai: false })}>
+            Continue without AI
+          </button>
+          <small>Free during beta. Change this anytime in Me.</small>
+        </footer>
+      </main>
+    )
   if (setup)
     return (
       <Profile
@@ -934,7 +974,7 @@ export default function App() {
         {preset ? (
           <Prepare
             preset={preset}
-            {...{ available, ai: !!db.ai, onUsage }}
+            {...{ available: available && !!db.ai, ai: !!db.ai, onUsage }}
             day={periodDraft ? firstDay(periodDraft, now) : day}
             window={periodDraft}
             small={smallFirst}
@@ -971,7 +1011,12 @@ export default function App() {
           <HelpGuide
             key={guide}
             pinned={guide === db.pinnedHelp}
-            pin={(pinnedHelp) => patch({ pinnedHelp })}
+            pin={(pinnedHelp) => {
+              patch({ pinnedHelp })
+              navigate(0)
+              notify(pinnedHelp ? 'Pinned to Today' : 'Guide unpinned')
+            }}
+            otherPin={exercises[db.pinnedHelp]?.label}
             goals={active.map((a) => ({
               ...a,
               done: a.done.map((v, i) => v || !slots(a).includes(i)),
@@ -990,17 +1035,14 @@ export default function App() {
                     pages[page][0]
                   ) : (
                     <>
-                      {fmt(day, { weekday: 'long' })}
-                      <em>, {fmt(day, { day: 'numeric', month: 'long' })}</em>
-                      <svg width="36" height="38" viewBox="0 0 36 38">
-                        <path
-                          d="M4 17Q6 8 10 3M13 23L26 11M18 31L33 28"
-                          stroke="#766153"
-                          strokeWidth="3.3"
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                      </svg>
+                      {day === now ? 'Today' : fmt(day, { weekday: 'long' })}
+                      <small>
+                        {fmt(day, {
+                          weekday: day === now ? 'long' : undefined,
+                          day: 'numeric',
+                          month: 'long',
+                        })}
+                      </small>
                     </>
                   )}
                 </h1>
@@ -1016,6 +1058,31 @@ export default function App() {
               <div className="layout daily">
                 <div className="day-content">
                   {captureBox}
+                  {exercises[db.pinnedHelp] && (
+                    <div className="pinned-help">
+                      <button
+                        onClick={() =>
+                          openGoal(focus || active[0], db.pinnedHelp)
+                        }
+                      >
+                        <Pin />
+                        <span>
+                          <small>Pinned guide</small>
+                          {exercises[db.pinnedHelp].label}
+                        </span>
+                        <ChevronRight />
+                      </button>
+                      <button
+                        aria-label="Unpin guide"
+                        onClick={() => {
+                          patch({ pinnedHelp: '' })
+                          notify('Guide unpinned')
+                        }}
+                      >
+                        <PinOff />
+                      </button>
+                    </div>
+                  )}
                   <Shortcuts
                     priorities={db.profile?.areas}
                     expanded={showAllStarts}
@@ -1101,59 +1168,63 @@ export default function App() {
               </div>
             )}
             {page === 4 && (
-              <section className="narrow profile panel">
-                <h2>My profile</h2>
-                <button
-                  className="option"
-                  onClick={() => {
-                    configure(true)
-                    window.scrollTo(0, 0)
-                  }}
-                >
-                  <Pencil />
-                  <span>
-                    Edit profile<small>{db.profile.areas.join(' · ')}</small>
-                  </span>
-                  <ChevronRight />
-                </button>
-                <hr />
-                {weekly.filter(a => !a.week.routine).map(reminders)}
-                <h2>What I’ve learned</h2>
-                <p>
-                  {predicted.why ||
-                    (db.stats.regular + db.stats.small === 0
-                      ? 'No step history yet.'
-                      : 'No clear pattern yet.')}
-                </p>
-                <p>
-                  {db.stats.small} small starts · {db.stats.regular} full steps
-                  · {db.stats.restarts} restarts
-                </p>
-                <label>
-                  Step size for new goals
-                  <select
-                    aria-describedby="step-size-help"
-                    value={db.preference || ''}
-                    onChange={(e) => patch({ preference: e.target.value })}
+              <section className="narrow profile">
+                <div className="ios-group">
+                  <button
+                    className="option"
+                    onClick={() => {
+                      configure(true)
+                      window.scrollTo(0, 0)
+                    }}
                   >
-                    <option value="">Adaptive</option>
-                    <option value="small">Small start</option>
-                    <option value="full">Full step</option>
-                  </select>
-                </label>
-                <p id="step-size-help" aria-live="polite">
-                  {db.preference === 'small'
-                    ? 'New goals start with a shorter first step when possible.'
-                    : db.preference === 'full'
-                      ? 'New goals start with the full first step, whatever the time of day.'
-                      : 'Adaptive mode compares small and full steps by time of day using up to 24 recent check-offs. Examples don’t train it.'}
-                </p>
-                <button className="option" onClick={() => show('memory')}>
-                  <RotateCcw />
-                  Reset behavioral memory
-                </button>
-                <hr />
-                {settings}
+                    <Pencil />
+                    <span>
+                      Edit profile<small>{db.profile.areas.join(' · ')}</small>
+                    </span>
+                    <ChevronRight />
+                  </button>
+                </div>
+                {weekly.filter((a) => !a.week.routine).map(reminders)}
+                <div className="ios-group">
+                  <h2>What I’ve learned</h2>
+                  <p>
+                    {predicted.why ||
+                      (db.stats.regular + db.stats.small === 0
+                        ? 'No step history yet.'
+                        : 'No clear pattern yet.')}
+                  </p>
+                  {db.stats.small + db.stats.regular + db.stats.restarts >
+                    0 && (
+                    <p>
+                      {db.stats.small} small starts · {db.stats.regular} full
+                      steps · {db.stats.restarts} restarts
+                    </p>
+                  )}
+                  <label>
+                    Step size for new goals
+                    <select
+                      aria-describedby="step-size-help"
+                      value={db.preference || ''}
+                      onChange={(e) => patch({ preference: e.target.value })}
+                    >
+                      <option value="">Adaptive</option>
+                      <option value="small">Small start</option>
+                      <option value="full">Full step</option>
+                    </select>
+                  </label>
+                  <p id="step-size-help" aria-live="polite">
+                    {db.preference === 'small'
+                      ? 'New goals start with a shorter first step when possible.'
+                      : db.preference === 'full'
+                        ? 'New goals start with the full first step, whatever the time of day.'
+                        : 'Adaptive mode compares small and full steps by time of day using up to 24 recent check-offs. Examples don’t train it.'}
+                  </p>
+                  <button className="option" onClick={() => show('memory')}>
+                    <RotateCcw />
+                    Reset behavioral memory
+                  </button>
+                </div>
+                <div className="ios-group">{settings}</div>
               </section>
             )}
             {sample && page !== 4 && (
@@ -1206,37 +1277,11 @@ export default function App() {
               <button onClick={() => show('record')}>Cancel</button>
             </>
           )}
-          {modal === 'aiChoice' && (
-            <div className="replan">
-              <h2>Use AI for your plans?</h2>
-              <p>
-                OpenAI can turn “{draft.s.slice(0, 100)}” into daily sessions
-                with a clear result for each day.
-              </p>
-              <p>
-                New goals or workout types and your step size go to OpenAI. API
-                charges may apply. Change this anytime in Settings.
-              </p>
-              {[true, false].map((enable) => (
-                <button
-                  key={String(enable)}
-                  className={enable ? 'primary' : 'keep'}
-                  onClick={() => {
-                    patch({ ai: enable })
-                    close()
-                    addPlan(draft.s, draft.when, draft.selected, enable)
-                  }}
-                >
-                  {enable ? 'Enable AI planning' : 'Keep it local'}
-                </button>
-              ))}
-            </div>
-          )}
           {modal === 'replan' && g && (
             <Replan
               key={g.id}
               goal={g}
-              available={available}
+              available={available && !!db.ai}
               small={smallFirst}
               onUsage={onUsage}
               cancel={close}
@@ -1359,7 +1404,7 @@ export default function App() {
           {modal === 'bell' && (
             <>
               <h2>Reminders</h2>
-              {weekly.filter(a => !a.week.routine).map(reminders)}
+              {weekly.filter((a) => !a.week.routine).map(reminders)}
               <p>
                 Timed events appear here and alert you while the planner is
                 open.
@@ -1488,24 +1533,31 @@ export default function App() {
               {g.week ? (
                 <>
                   {!g.week.routine && (
-                  <button
-                    className="option"
-                    onClick={() => {
-                      close()
-                      setWorkout({
-                        text: g.title,
-                        start: g.week.start,
-                        end: g.week.end,
-                        existing: db.goals.find((raw) => raw.id === g.id),
-                      })
-                      window.scrollTo(0, 0)
-                    }}
-                  >
-                    <CalendarDays />
-                    Edit weekly routine
-                  </button>
+                    <button
+                      className="option"
+                      onClick={() => {
+                        close()
+                        setWorkout({
+                          text: g.title,
+                          start: g.week.start,
+                          end: g.week.end,
+                          existing: db.goals.find((raw) => raw.id === g.id),
+                        })
+                        window.scrollTo(0, 0)
+                      }}
+                    >
+                      <CalendarDays />
+                      Edit weekly routine
+                    </button>
                   )}
-                  {g.week.routine ? <p>{g.repeat?.count} sessions per week · {g.repeat?.minutes} minutes each</p> : reminders(g)}
+                  {g.week.routine ? (
+                    <p>
+                      {g.repeat?.count} sessions per week · {g.repeat?.minutes}{' '}
+                      minutes each
+                    </p>
+                  ) : (
+                    reminders(g)
+                  )}
                 </>
               ) : (
                 <button
@@ -1518,7 +1570,9 @@ export default function App() {
                   <ChevronDown />
                 </button>
               )}
-              {g.startedOn && <p>Started {fmt(g.startedOn, { dateStyle: 'medium' })}</p>}
+              {g.startedOn && (
+                <p>Started {fmt(g.startedOn, { dateStyle: 'medium' })}</p>
+              )}
               {g.done.includes(false) && (
                 <button className="option" onClick={() => openGoal(g, 'stuck')}>
                   <Sparkles />
@@ -1568,9 +1622,11 @@ export default function App() {
                 delete adjustments[g.dates?.[draft.index] || draft.index]
                 update(g, {
                   adjustments,
-                  ...(!g.week && draft.day ? {
-                    scheduled: { ...g.scheduled, [draft.index]: draft.day },
-                  } : {}),
+                  ...(!g.week && draft.day
+                    ? {
+                        scheduled: { ...g.scheduled, [draft.index]: draft.day },
+                      }
+                    : {}),
                   steps: g.steps.map((s, i) =>
                     draft.index === i
                       ? [

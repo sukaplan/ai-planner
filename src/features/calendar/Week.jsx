@@ -91,14 +91,7 @@ export default function Week({
   return (
     <section className="week-view">
       <div className="wk-head">
-        <div>
-          <h1>
-            My <em>week</em>
-          </h1>
-          <div className="wk-range" aria-live="polite">
-            {dateRange(monday, days[6].k)}
-          </div>
-        </div>
+        <h1>Week</h1>
         <div className="wk-nav">
           <button
             aria-label="Previous week"
@@ -112,30 +105,35 @@ export default function Week({
           </button>
         </div>
       </div>
-      <div className="wk-summary">
-        <strong>
-          {tasks.length
-            ? count + ' of ' + tasks.length + ' steps done'
-            : 'No steps planned'}
-        </strong>
-        <div className="wk-meter" aria-hidden="true">
-          <span
-            style={{
-              width: (tasks.length ? (100 * count) / tasks.length : 0) + '%',
-            }}
-          />
-        </div>
-        {minutes > 0 && (
-          <span>
-            <Clock3 />
-            {duration(minutes)} left
-          </span>
-        )}
-        <span>
-          <CalendarDays />
-          {appointments} {appointments === 1 ? 'event' : 'events'}
-        </span>
+      <div className="wk-range" aria-live="polite">
+        {dateRange(monday, days[6].k)}
       </div>
+      {all.length > 0 && (
+        <div className="wk-summary">
+          <strong>
+            {tasks.length
+              ? count + ' of ' + tasks.length + ' steps done'
+              : 'No steps planned'}
+          </strong>
+          <div className="wk-meter" aria-hidden="true">
+            <span
+              style={{
+                width: (tasks.length ? (100 * count) / tasks.length : 0) + '%',
+              }}
+            />
+          </div>
+          {minutes > 0 && (
+            <span>
+              <Clock3 />
+              {duration(minutes)} left
+            </span>
+          )}
+          <span>
+            <CalendarDays />
+            {appointments} {appointments === 1 ? 'event' : 'events'}
+          </span>
+        </div>
+      )}
       <div className="wk-book">
         {days.map(({ k, items, notes }) => (
           <section
@@ -158,78 +156,70 @@ export default function Week({
                 {dayName(k)}
                 {k === now && <small>Today</small>}
               </div>
+              <ChevronRight />
             </button>
-            <div className="wk-items">
-              {notes.map((record) => (
-                <HistoryEntry
-                  key={record.id}
-                  record={record}
-                  open={openRecord}
-                />
-              ))}
-              {!notes.length && items.length === 0 && (
-                <button
-                  className="wk-free"
-                  onClick={() => {
-                    setDay(k)
-                    viewDay(k)
-                  }}
-                >
-                  Open day <ChevronRight />
-                </button>
-              )}
-              {items.map(({ event, goal, i, action, minutes, done }) =>
-                event ? (
-                  <button
-                    key={'event' + event.id}
-                    className="wk-event"
-                    onClick={() => {
-                      setDay(k)
-                      eventForm(event)
-                    }}
-                  >
-                    <CalendarDays />
-                    <span>{event.title}</span>
-                    <small>{time(event.time)}</small>
-                  </button>
-                ) : (
-                  <div key={goal.id + ':' + i} className="wk-step">
+            {(notes.length > 0 || items.length > 0) && (
+              <div className="wk-items">
+                {notes.map((record) => (
+                  <HistoryEntry
+                    key={record.id}
+                    record={record}
+                    open={openRecord}
+                  />
+                ))}
+                {items.map(({ event, goal, i, action, minutes, done }) =>
+                  event ? (
                     <button
-                      className="wk-check"
-                      role="checkbox"
-                      aria-checked={!!done}
-                      aria-label={action}
-                      onClick={() => toggle(goal, i, k)}
-                    >
-                      <span>{done && <Check />}</span>
-                    </button>
-                    <button
-                      className="wk-open"
+                      key={'event' + event.id}
+                      className="wk-event"
                       onClick={() => {
                         setDay(k)
-                        openGoal(goal)
+                        eventForm(event)
                       }}
                     >
-                      <span>
-                        <span>{action}</span>
-                        <small>
-                          {goal.week
-                            ? [
-                                time(goal.week.time),
-                                activities[goal.week.kinds?.[i]],
-                                goal.title,
-                              ]
-                                .filter(Boolean)
-                                .join(' · ')
-                            : goal.title}
-                        </small>
-                      </span>
-                      {minutes > 0 && <small>{duration(minutes)}</small>}
+                      <CalendarDays />
+                      <span>{event.title}</span>
+                      <small>{time(event.time)}</small>
                     </button>
-                  </div>
-                ),
-              )}
-            </div>
+                  ) : (
+                    <div key={goal.id + ':' + i} className="wk-step">
+                      <button
+                        className="wk-check"
+                        role="checkbox"
+                        aria-checked={!!done}
+                        aria-label={action}
+                        onClick={() => toggle(goal, i, k)}
+                      >
+                        <span>{done && <Check />}</span>
+                      </button>
+                      <button
+                        className="wk-open"
+                        onClick={() => {
+                          setDay(k)
+                          openGoal(goal)
+                        }}
+                      >
+                        <span>
+                          <span>{action}</span>
+                          <small>
+                            {goal.week
+                              ? [
+                                  time(goal.week.time),
+                                  activities[goal.week.kinds?.[i]],
+                                  goal.title,
+                                ]
+                                  .filter(Boolean)
+                                  .join(' · ')
+                              : goal.title}
+                          </small>
+                        </span>
+                        {minutes > 0 && <small>{duration(minutes)}</small>}
+                      </button>
+                    </div>
+                  ),
+                )}
+              </div>
+            )}
             <button
               className="wk-add"
               aria-label={'Add event on ' + label(k)}

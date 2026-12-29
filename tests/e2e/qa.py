@@ -112,6 +112,8 @@ def check(browser, width, height):
 
 
 def onboard(page):
+    button(page, "Continue without AI").click()
+    assert storage(page)["ai"] is False
     button(page, "Career").click()
     for label in ["Health", "A full step", "Getting started"]:
         button(page, label).click()
@@ -142,10 +144,14 @@ def practice(page):
 
 def finish_guide(page):
     guide = practice(page)
-    button(guide, "Finish here").click()
-    expect(guide).to_contain_text("Did this help?")
+    button(guide, "Walk me through it").click()
+    for action in ["Continue", "Continue", "Check in"]:
+        expect(guide.locator("textarea")).to_be_visible()
+        button(guide, action).click()
+    button(guide, "I’m still struggling").click()
+    expect(guide).to_contain_text("Try a different approach")
     layout(page)
-    button(guide, "Skip").click()
+    button(guide, "Finish here").click()
     expect(page.locator(".capture")).to_be_visible()
 
 
@@ -164,18 +170,21 @@ def help_without_goals(page):
         finish_guide(page)
     capture(page, "I keep overthinking")
     guide = practice(page)
+    button(guide, "Walk me through it").click()
     note = guide.locator("textarea")
     note.fill("private reflection")
-    button(guide, "Finish here").click()
-    button(guide, "Yes, pin this guide on this device").click()
+    for action in ["Continue", "Continue", "Check in", "Yes, a little", "Pin to Today"]:
+        button(guide, action).click()
     page.reload()
     expect(links.first).to_have_text("I’m overthinking")
     assert "private reflection" not in str(storage(page))
-    links.first.click()
+    page.locator(".pinned-help button").first.click()
     guide = practice(page)
+    button(guide, "Walk me through it").click()
     expect(guide.locator("textarea")).to_have_value("")
-    button(guide, "Finish here").click()
-    button(guide, "Unpin this guide").click()
+    button(guide, "Close").click()
+    button(page, "Unpin guide").click()
+    expect(page.locator(".pinned-help")).to_have_count(0)
     for key in ["goals", "events", "stats"]:
         assert storage(page)[key] == before[key]
 
@@ -583,12 +592,12 @@ def daily_sessions(page):
     data.pop('ai',None)
     data.update({"tokens":0,"goals":[]})
     page.evaluate("data=>localStorage.setItem('goodenough-v1',JSON.stringify(data))",data)
-    with page.expect_response("**/api/config"):
-        page.reload()
-    capture(page,"Start a new LEGO hobby")
-    expect(button(modal(page),"Enable AI planning")).to_be_visible()
+    page.reload()
+    expect(button(page,"Enable AI planning")).to_be_visible()
     assert not calls
-    button(page,"Enable AI planning").click()
+    with page.expect_response("**/api/config"):
+        button(page,"Enable AI planning").click()
+    capture(page,"Start a new LEGO hobby")
     expect(page.get_by_text("OpenAI quota exhausted.",exact=False)).to_be_visible()
     assert calls == [{"text":"Start a new LEGO hobby","small":False}]
     expect(page.locator(".day-list")).to_contain_text("LEGO house")

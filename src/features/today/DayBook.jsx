@@ -281,7 +281,7 @@ export function Prepare({
         <h3 ref={review}>{generated ? 'Review AI steps' : 'Steps'}</h3>
         {!available && !error && (
           <p className="prep-error">
-            Local steps · AI is unavailable on this server.
+            {ai ? 'Using local steps until AI connects.' : 'Using local steps.'}
           </p>
         )}
         {error && (

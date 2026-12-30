@@ -862,6 +862,9 @@ export default function App() {
       </div>
       <Diagnostics />
       <p>Plans and preferences stay on this device.</p>
+      <a className="privacy-link" href="/privacy.html" target="_blank" rel="noopener noreferrer">
+        Privacy policy
+      </a>
       {sample && reset}
       <button className="option" onClick={() => show('erase')}>
         <Trash2 />
@@ -942,6 +945,9 @@ export default function App() {
             Continue without AI
           </button>
           <small>Free during beta. Change this anytime in Me.</small>
+          <a className="privacy-link" href="/privacy.html" target="_blank" rel="noopener noreferrer">
+            Privacy policy
+          </a>
         </footer>
       </main>
     )

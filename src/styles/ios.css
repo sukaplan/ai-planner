@@ -371,6 +371,16 @@ main.wrap {
 .ai-welcome .ios-group p {
   margin-bottom: 0;
 }
+.privacy-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--tint);
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .ai-welcome footer {
   display: grid;
   text-align: center;

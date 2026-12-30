@@ -9,10 +9,15 @@ with sync_playwright() as p:
     page = browser.new_page(service_workers='block')
     page.clock.set_fixed_time(datetime(2027, 2, 12, 17, tzinfo=timezone.utc))
     page.goto(os.getenv('PLANNER_TEST_URL', 'http://localhost:3000'))
+    page.get_by_role("button", name="Continue without AI").click()
     page.get_by_role('button', name='Skip setup', exact=True).click()
-    page.get_by_role('button', name='Previous day', exact=True).click()
+    # A wholly past date is a history note. Use an ongoing range for a plan.
+    page.get_by_role('button', name='Plan ahead', exact=True).click()
+    picker = page.get_by_role('dialog')
+    for name in ['Date range', 'February 11, 2027', 'February 15, 2027', 'Use dates']:
+        picker.get_by_role('button', name=name, exact=True).click()
     page.get_by_role('button', name='Job applications', exact=True).click()
-    expect(page.get_by_text('New tasks begin', exact=False)).to_be_visible()
+    expect(page.locator('.prep').get_by_text('New tasks begin', exact=False)).to_be_visible()
     page.get_by_role('button', name='Save plan', exact=True).click()
     data = page.evaluate("JSON.parse(localStorage.getItem('goodenough-v1'))")
     goal = data['goals'][0]

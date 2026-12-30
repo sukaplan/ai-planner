@@ -110,7 +110,10 @@ test('worker displays a generic alert and returns to the existing planner on tap
     location: { origin: 'https://example.test' },
   }
   runInNewContext(
-    await readFile(new URL('../public/push-worker.js', import.meta.url), 'utf8'),
+    await readFile(
+      new URL('../public/push-worker.js', import.meta.url),
+      'utf8',
+    ),
     { self, URL },
   )
   for (const type of ['push', 'notificationclick']) {
@@ -127,4 +130,22 @@ test('worker displays a generic alert and returns to the existing planner on tap
     'focus',
     'workout-today',
   ])
+})
+
+test('date-specific workout times accept only a map of local dates to times', () => {
+  const plan = data.plans[0]
+  const parse = (times) =>
+    validate({ ...data, plans: [{ ...plan, times }] }).plans[0]
+  const times = { '2027-01-04': '13:15' }
+  assert.deepEqual(parse(times).times, times)
+  for (const invalid of [
+    null,
+    [],
+    '13:15',
+    { title: 'private' },
+    { '2027-01-04': '24:00' },
+    { '2027-02-29': '09:00' },
+  ]) {
+    assert.throws(() => parse(invalid))
+  }
 })

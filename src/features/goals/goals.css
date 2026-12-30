@@ -314,6 +314,7 @@
   font-size: 14px;
 }
 .sheet .checkline button {
+  min-width: 44px;
   padding: 4px;
 }
 .sheet .checkline button svg {
@@ -401,4 +402,42 @@
   .workpaper .workline.preview-line .medal {
     display: none;
   }
+}
+
+.task-time,
+.task-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.task-time label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.task-time input {
+  min-height: 44px;
+}
+.task-time button {
+  align-self: flex-end;
+  color: var(--tint);
+}
+.task-progress input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--tint);
+}
+.sheet .task-delete {
+  color: #a32e26;
+  width: 100%;
+  margin-top: 10px;
+}
+.sheet .primary.task-delete {
+  background: #a32e26;
+  color: white;
+}
+.task-editor .primary {
+  width: 100%;
 }

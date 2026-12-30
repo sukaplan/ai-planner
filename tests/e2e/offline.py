@@ -9,6 +9,7 @@ with sync_playwright() as playwright:
     context = browser.new_context(viewport={"width": 390, "height": 844})
     page = context.new_page()
     page.goto(url)
+    page.get_by_role("button", name="Enable AI planning").click()
     page.get_by_role("button", name="Skip setup").click()
     page.wait_for_function("!!navigator.serviceWorker.controller")
     paths = page.evaluate("""async () => {

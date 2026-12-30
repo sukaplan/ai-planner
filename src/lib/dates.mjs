@@ -1,4 +1,4 @@
-import { fmt, key } from './planner.mjs'
+import { fmt, key, pad } from './planner.mjs'
 
 export const today = () => key(new Date())
 export const monthName = (k) => fmt(k, { month: 'long', year: 'numeric' })
@@ -25,3 +25,11 @@ export const labelWindow = (w) => {
 }
 export const contains = (w, k) => !!w && w.day <= k && k <= w.end
 export const firstDay = (w, k) => (contains(w, k) ? k : w.day)
+
+export function slotLabel(time, minutes) {
+  if (!time) return ''
+  const [hour, minute] = time.split(':').map(Number)
+  const end = hour * 60 + minute + Number(minutes)
+  const until = pad(Math.floor(end / 60) % 24) + ':' + pad(end % 60)
+  return timeLabel(time) + '–' + timeLabel(until) + (end >= 1440 ? ' (+1)' : '')
+}

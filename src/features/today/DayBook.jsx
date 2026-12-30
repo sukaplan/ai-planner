@@ -14,16 +14,17 @@ import {
   Star,
   Sun,
   CalendarPlus,
+  Pencil,
   Plus,
   Sparkles,
 } from 'lucide-react'
 import { fmt, id, goal, localPlan, shift, tiny } from '../../lib/planner.mjs'
 import { activities } from '../../lib/routine.mjs'
-import { tasksOn } from '../../lib/schedule.mjs'
+import { dayRows } from '../../lib/schedule.mjs'
 import { aiMessage, requestPlan, replaceable } from '../../services/ai.mjs'
 import './daybook.css'
 import { planningDates } from '../../lib/planningDates.mjs'
-import { today } from '../../lib/dates.mjs'
+import { today, slotLabel } from '../../lib/dates.mjs'
 
 const presets = [
   ['Health', 'Weekly workouts', Dumbbell, 'Weekly workouts'],
@@ -33,7 +34,13 @@ const presets = [
   ['Creativity', 'Practice drawing', Palette, 'Practice drawing'],
   ['Finances', 'Plan a monthly budget', Wallet, 'Monthly budget'],
 ]
-export function Shortcuts({ priorities = [], expanded, onExpand, start, disabled }) {
+export function Shortcuts({
+  priorities = [],
+  expanded,
+  onExpand,
+  start,
+  disabled,
+}) {
   const selected = [...new Set(priorities)]
     .map((area) => presets.find(([category]) => category === area))
     .filter(Boolean)
@@ -240,7 +247,11 @@ export function Prepare({
           {preset.category}
         </div>
         <h1>Plan your goal</h1>
-        {dates.startedOn && <p>Started {fmt(dates.startedOn)}. New tasks begin {fmt(start)}.</p>}
+        {dates.startedOn && (
+          <p>
+            Started {fmt(dates.startedOn)}. New tasks begin {fmt(start)}.
+          </p>
+        )}
         {isLanguage && (
           <div className="prep-language">
             <label>
@@ -424,6 +435,7 @@ export function DayTasks({
   day,
   now,
   toggle,
+  onEdit,
   openGoal,
   openAI,
   viewWeek,
@@ -431,7 +443,13 @@ export function DayTasks({
   eventForm,
   timeLabel,
 }) {
-  const rows = goals.flatMap((a) => tasksOn(a, day).map((i) => ({ a, i })))
+  const rows = dayRows(goals, day)
+  const labels = {
+    active: 'In progress',
+    todo: 'To do',
+    done: 'Completed',
+  }
+  const seen = new Set()
   const done = rows.filter(({ a, i }) => a.done[i]).length
   return (
     <>
@@ -460,11 +478,16 @@ export function DayTasks({
                 {done} / {rows.length} done
               </b>
             </div>
-            {rows.map(({ a, i }, index) => {
+            {rows.map(({ a, i, time, status }, index) => {
+              const first = !seen.has(a.id)
+              seen.add(a.id)
               const adjusted = a.adjustments?.[a.dates?.[i] || i]
               const text = adjusted?.action || a.steps[i][0]
               return (
                 <React.Fragment key={a.id + ':' + i}>
+                  {rows[index - 1]?.status !== status && (
+                    <h3 className="task-group">{labels[status]}</h3>
+                  )}
                   <div className={'task-line ' + (a.done[i] ? 'checked' : '')}>
                     <label>
                       <input
@@ -477,16 +500,26 @@ export function DayTasks({
                       <span>
                         {text}
                         <small>
-                          {a.week
-                            ? timeLabel(a.week.time) +
-                              ' · ' +
-                              (activities[a.week.kinds[i]] || a.title)
-                            : a.title}{' '}
-                          · {adjusted?.minutes || a.steps[i][1]} min
+                          {time &&
+                            slotLabel(
+                              time,
+                              adjusted?.minutes || a.steps[i][1],
+                            ) + ' · '}
+                          {activities[a.week?.kinds?.[i]] || a.title} ·{' '}
+                          {adjusted?.minutes || a.steps[i][1]} min
                         </small>
                         {adjusted && <small>{adjusted.cue}</small>}
                       </span>
                     </label>
+                    {!a.archived && (
+                      <button
+                        className="task-edit"
+                        aria-label={'Edit ' + text}
+                        onClick={() => onEdit(a, i)}
+                      >
+                        <Pencil />
+                      </button>
+                    )}
                     <button
                       title="View plan"
                       aria-label={'View plan for ' + a.title}
@@ -498,7 +531,7 @@ export function DayTasks({
                       <ChevronRight />
                     </button>
                   </div>
-                  {rows[index - 1]?.a !== a &&
+                  {first &&
                     (a.offerAI || a.aiError) &&
                     !a.ai &&
                     replaceable(a).length > 0 && (

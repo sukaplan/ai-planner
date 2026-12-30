@@ -15,6 +15,8 @@ const iso = (d) =>
   typeof d === 'string' &&
   /^\d{4}-\d\d-\d\d$/.test(d) &&
   new Date(d).toISOString().slice(0, 10) === d
+const validTime = (time) =>
+  typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)
 export function validate({
   subscription: {
     endpoint,
@@ -44,21 +46,27 @@ export function validate({
   return {
     subscription: { endpoint, keys: { p256dh, auth } },
     zone,
-    plans: plans.map(({ time, start, end, days, skip }) => {
+    plans: plans.map(({ time, start, end, days, skip, times }) => {
       if (
         !iso(start) ||
         (end && (!iso(end) || end < start)) ||
         (skip &&
           (!Array.isArray(skip) || skip.length > 30 || !skip.every(iso))) ||
-        typeof time !== 'string' ||
-        !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+        !validTime(time) ||
+        (times !== undefined &&
+          (!times ||
+            typeof times !== 'object' ||
+            Array.isArray(times) ||
+            !Object.entries(times).every(
+              ([day, slot]) => iso(day) && validTime(slot),
+            ))) ||
         !Array.isArray(days) ||
         !days.length ||
         days.length > 7 ||
         !days.every((d) => Number.isInteger(d) && d >= 0 && d < 7)
       )
         throw Error()
-      return { time, start, end, days, skip }
+      return { time, start, end, days, skip, ...(times ? { times } : {}) }
     }),
   }
 }
@@ -89,7 +97,7 @@ export function due(record, now) {
         (!p.end || day <= p.end) &&
         !p.skip?.includes(day) &&
         p.days.includes(weekday) &&
-        p.time === time,
+        (p.times?.[day] ?? p.time) === time,
     )
   )
     return stamp

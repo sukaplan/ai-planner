@@ -637,3 +637,22 @@
   font-size: 14px;
   min-height: 38px;
 }
+
+.day-list .task-group {
+  font-size: 15px;
+  margin: 14px 0 8px;
+  color: var(--tint);
+}
+.task-line .task-edit {
+  color: var(--tint);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.task-line button {
+  min-width: 44px;
+}
+@media (max-width: 400px) {
+  .task-line .points {
+    display: none;
+  }
+}

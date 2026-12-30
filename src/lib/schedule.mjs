@@ -32,22 +32,16 @@ export const taskKey = (goal, i) => (goal.week ? goal.dates[i] : i)
 export const taskTime = (goal, i) =>
   goal.taskOptions?.[taskKey(goal, i)]?.time ?? goal.week?.time ?? ''
 
-export function dayRows(goals, day) {
-  const groups = { active: [], todo: [], done: [] }
-  for (const a of goals) {
-    for (const i of tasksOn(a, day)) {
-      const key = taskKey(a, i)
-      const status = a.done[i]
-        ? 'done'
-        : a.taskOptions?.[key]?.inProgress
-          ? 'active'
-          : 'todo'
-      groups[status].push({ a, i, status, time: taskTime(a, i) })
-    }
-  }
-  return Object.values(groups).flatMap((rows) =>
-    rows.sort((a, b) => (a.time || '24:00').localeCompare(b.time || '24:00')),
-  )
+// Follow the plan order in Progress. Checking off a step never moves it.
+export function dayGroups(goals, day) {
+  return goals.flatMap((goal) => {
+    const steps = tasksOn(goal, day)
+      .map((i) => ({ i, time: taskTime(goal, i) }))
+      .sort((a, b) => (a.time || '24:00').localeCompare(b.time || '24:00'))
+    if (!steps.length) return []
+    const done = steps.filter(({ i }) => goal.done[i]).length
+    return [{ goal, steps, done }]
+  })
 }
 
 export function entries(k, goals, events) {

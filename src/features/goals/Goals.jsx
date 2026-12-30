@@ -98,10 +98,7 @@ export function TaskEditor({ goal, draft, edit, onSave, onDelete }) {
     >
       <h2>Edit step</h2>
       {goal.week ? (
-        <p>
-          {fmt(goal.dates[draft.index])} · Time and status apply to this date
-          only.
-        </p>
+        <p>{fmt(goal.dates[draft.index])} · Time applies to this date only.</p>
       ) : (
         <label>
           Task date
@@ -124,16 +121,6 @@ export function TaskEditor({ goal, draft, edit, onSave, onDelete }) {
           </button>
         )}
       </div>
-      {!goal.done[draft.index] && (
-        <label className="task-progress">
-          <input
-            type="checkbox"
-            checked={draft.inProgress}
-            onChange={(e) => edit({ ...draft, inProgress: e.target.checked })}
-          />
-          In progress
-        </label>
-      )}
       {goal.week && <p>Action and minutes apply to this weekday every week.</p>}
       <label>
         Action

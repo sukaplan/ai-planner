@@ -404,8 +404,7 @@
   }
 }
 
-.task-time,
-.task-progress {
+.task-time {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -422,12 +421,6 @@
 .task-time button {
   align-self: flex-end;
   color: var(--tint);
-}
-.task-progress input {
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  accent-color: var(--tint);
 }
 .sheet .task-delete {
   color: #a32e26;

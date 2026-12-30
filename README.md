@@ -33,9 +33,9 @@ Today shows only the selected day’s tasks and appointments. Quick start shows 
 
 Week shows Monday through Sunday. Tap a day to open it, check off a step in place or use the plus button for an appointment. Calendar offers a month view. Open Progress to see all goals, including ones with no activity due today. Tap a goal to review its full plan, edit it or set workout reminders.
 
-Use the pencil beside a task in Today or its plan checklist to set a start time, clear it, mark the task **In progress**, or delete it with confirmation. The start time and duration define the slot. Today groups tasks by **In progress**, **To do** and **Completed**, with timed tasks first in each group. Undoing a check returns the task to its previous group.
+Use the pencil beside a task in Today or its plan checklist to set a start time, clear it, or delete it with confirmation. The start time and duration define the slot. Today groups subtasks under their main task in the same order as Progress. Each group shows the steps scheduled for the selected day, with timed steps first. Checking off a step updates the count and keeps it in place. Tap the heading to open the full plan.
 
-Deleting the last task removes its nonrecurring goal. Weekly time edits, status changes and deletions affect only the selected date. If you enabled workout reminders, moving a session changes its alert and clearing its time or deleting it skips the alert. Ordinary tasks do not send notifications.
+Deleting the last task removes its nonrecurring goal. Weekly time edits and deletions affect only the selected date. If you enabled workout reminders, moving a session changes its alert and clearing its time or deleting it skips the alert. Ordinary tasks do not send notifications.
 
 ## Goals and progress
 

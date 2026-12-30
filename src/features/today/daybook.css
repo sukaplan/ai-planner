@@ -638,10 +638,46 @@
   min-height: 38px;
 }
 
-.day-list .task-group {
-  font-size: 15px;
-  margin: 14px 0 8px;
+.task-group + .task-group {
+  margin-top: 12px;
+}
+.task-heading {
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  padding: 10px;
+  background: var(--paper);
+  border-radius: 15px;
+}
+.task-title {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 650;
+}
+.task-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: var(--sage);
+  border-radius: 50%;
+}
+.task-heading .lucide {
+  width: 17px;
+}
+.task-count {
   color: var(--tint);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.task-group .task-line {
+  margin-left: 14px;
+}
+.task-group h3 + .task-line {
+  border-top: 0;
 }
 .task-line .task-edit {
   color: var(--tint);

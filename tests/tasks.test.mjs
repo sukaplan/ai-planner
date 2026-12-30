@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { slotLabel } from '../src/lib/dates.mjs'
 import { displayGoal, score } from '../src/lib/routine.mjs'
-import { dayRows, stepDay, taskTime, tasksOn } from '../src/lib/schedule.mjs'
+import { dayGroups, stepDay, taskTime, tasksOn } from '../src/lib/schedule.mjs'
 import { deleteTask, editTask, taskDraft } from '../src/lib/tasks.mjs'
 import { rewards, newAchievements } from '../src/lib/rewards.mjs'
 import { reminderPlan } from '../src/lib/reminderPlan.mjs'
@@ -20,7 +20,7 @@ const goal = {
     ['Review', 10],
   ],
   done: [false, true, true],
-  taskOptions: { 1: { time: '09:00' }, 2: { time: '11:30', inProgress: true } },
+  taskOptions: { 1: { time: '09:00' }, 2: { time: '11:30' } },
   adjustments: { 2: { action: 'Check', minutes: 3, cue: 'At lunch' } },
   window: { kind: 'range', day, end: '2027-01-08' },
 }
@@ -94,8 +94,8 @@ test('deleting the only task removes the goal and its XP', () => {
   assert.equal(rewards(result.goals).xp, 0)
 })
 
-test('editing only time and status retains adapted actions, supports clearing and overnight slots', () => {
-  const draft = { ...taskDraft(goal, 2), day, time: '23:55', inProgress: false }
+test('editing only time retains adapted actions, supports clearing and overnight slots', () => {
+  const draft = { ...taskDraft(goal, 2), day, time: '23:55' }
   const edited = persisted({ ...goal, ...editTask(goal, draft) })
   assert.deepEqual(edited.adjustments, goal.adjustments)
   assert.equal(stepDay(edited, 2), day)
@@ -110,28 +110,43 @@ test('editing only time and status retains adapted actions, supports clearing an
   assert.equal(slotLabel('', 10), '')
 })
 
-test('Today groups only matching dates, keeps stable time order and lets completion override active status', () => {
-  const tasks = { ...goal, window: undefined, done: [false, false, false] }
-  const active = displayGoal({ ...workout, history: {} }, day)
-  const rows = dayRows([tasks, active], day)
+test('Today keeps one group per plan, with timed steps first and checked steps in place', () => {
+  const tasks = { ...goal, window: undefined }
+  const weekly = displayGoal(workout, day)
+  const groups = dayGroups([tasks, weekly], day)
   assert.deepEqual(
-    rows.map(({ i, status, time }) => [i, status, time]),
+    groups.map(({ goal, done }) => [goal.id, done]),
     [
-      [2, 'active', '11:30'],
-      [1, 'todo', '09:00'],
-      [0, 'todo', '12:00'],
-      [0, 'todo', ''],
+      ['one', 2],
+      ['two', 1],
+    ],
+  )
+  assert.deepEqual(groups[0].steps, [
+    { i: 1, time: '09:00' },
+    { i: 2, time: '11:30' },
+    { i: 0, time: '' },
+  ])
+  assert.deepEqual(groups[1].steps, [{ i: 0, time: '12:00' }])
+  const [finished] = dayGroups([{ ...tasks, done: [true, true, true] }], day)
+  assert.equal(finished.done, 3)
+  assert.deepEqual(finished.steps, groups[0].steps)
+})
+
+test('Today separates identically titled plans and hides steps scheduled for other dates', () => {
+  const copy = { ...goal, id: 'copy', scheduled: { 0: second } }
+  const groups = dayGroups([goal, copy], second)
+  assert.deepEqual(
+    groups.map(({ goal, steps }) => [goal.id, steps.map(({ i }) => i)]),
+    [
+      ['one', [1]],
+      ['copy', [1, 0]],
     ],
   )
   assert.deepEqual(
-    dayRows([goal], day).map(({ status }) => status),
-    ['todo'],
+    dayGroups([goal, copy], day).map(({ goal }) => goal.id),
+    ['one'],
   )
-  assert.deepEqual(
-    dayRows([goal], '2027-01-08').map(({ status }) => status),
-    ['done'],
-  )
-  assert.deepEqual(dayRows([goal], '2027-01-09'), [])
+  assert.deepEqual(dayGroups([goal, copy], '2027-01-09'), [])
 })
 
 test('deleting one recurring occurrence preserves future dates, scores only remaining sessions and cancels its alert', () => {
@@ -149,10 +164,10 @@ test('deleting one recurring occurrence preserves future dates, scores only rema
   assert.deepEqual(score(displayGoal(empty, day)), { count: 0, total: 0 })
 })
 
-test('per-date workout time, progress and reminder do not leak into another week', () => {
+test('per-date workout time and reminder do not leak into another week', () => {
   const raw = { ...workout, history: {} }
   const display = displayGoal(raw, day)
-  const draft = { ...taskDraft(display, 0), time: '14:20', inProgress: true }
+  const draft = { ...taskDraft(display, 0), time: '14:20' }
   const edited = { ...raw, ...editTask(display, draft) }
   const record = { zone: 'UTC', plans: [reminderPlan(edited, day)] }
   assert.equal(due(record, new Date(day + 'T11:45Z')), undefined)
@@ -160,7 +175,6 @@ test('per-date workout time, progress and reminder do not leak into another week
   assert.equal(due(record, new Date('2027-01-11T11:45Z')), '2027-01-11T12:00')
   const next = displayGoal(edited, '2027-01-11')
   assert.equal(taskTime(next, 0), '12:00')
-  assert.equal(taskDraft(next, 0).inProgress, false)
   const cleared = { ...raw, ...editTask(display, { ...draft, time: '' }) }
   assert.deepEqual(reminderPlan(cleared, day).skip, [day])
   assert.deepEqual(

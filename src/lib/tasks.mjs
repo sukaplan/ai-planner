@@ -4,35 +4,28 @@ import { stepDay, taskKey, taskTime } from './schedule.mjs'
 
 export function taskDraft(goal, index) {
   const day = stepDay(goal, index)
-  const key = taskKey(goal, index)
   return {
     index,
     day,
     occurrence: goal.dates?.[index],
     time: taskTime(goal, index),
-    inProgress: !!goal.taskOptions?.[key]?.inProgress,
     title: goal.steps[index][0],
     minutes: goal.steps[index][1],
   }
 }
 
 export function editTask(goal, draft) {
-  const { index, day, inProgress, title, minutes } = draft
+  const { index, day, title, minutes } = draft
   const time = draft.time.slice(0, 5)
   const key = taskKey(goal, index)
-  const changes = {
-    taskOptions: {
-      ...goal.taskOptions,
-      [key]: {
-        inProgress,
-        time: time === (goal.week?.time || '') ? undefined : time,
-      },
-    },
-  }
+  const taskOptions = { ...goal.taskOptions }
+  if (time === (goal.week?.time || '')) delete taskOptions[key]
+  else taskOptions[key] = { time }
+  const changes = { taskOptions }
   if (!goal.week && day !== stepDay(goal, index))
     changes.scheduled = { ...goal.scheduled, [index]: day }
 
-  // Editing just a slot or status must keep any adapted action and its XP.
+  // Editing just a slot must keep any adapted action and its XP.
   const [action, duration, backup] = goal.steps[index]
   if (title !== action || +minutes !== duration) {
     changes.adjustments = { ...goal.adjustments }

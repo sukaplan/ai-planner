@@ -82,7 +82,12 @@ export function displayGoal(a, day) {
 export const slots = (a) =>
   a.steps
     .map((_, i) => i)
-    .filter((i) => !a.week?.end || a.dates[i] <= a.week.end)
+    .filter(
+      (i) =>
+        !a.week ||
+        ((!a.week.end || a.dates[i] <= a.week.end) &&
+          !a.taskOptions?.[a.dates[i]]?.deleted),
+    )
 export const score = (a) => {
   const ids = slots(a)
   return { count: ids.filter((i) => a.done[i]).length, total: ids.length }

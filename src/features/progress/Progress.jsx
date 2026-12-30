@@ -11,12 +11,34 @@ import {
   Repeat2,
   Sprout,
   Star,
+  Trophy,
 } from 'lucide-react'
 import { fmt } from '../../lib/planner.mjs'
 import { displayGoal, score } from '../../lib/routine.mjs'
 import './progress.css'
 
 const icons = { CalendarCheck, Feather, Flag, Flower2, Footprints, Sprout }
+
+export function Achievement({ reward }) {
+  const { badges, level, gain } = reward
+  const Icon = icons[badges[0]?.icon] || Trophy
+  return (
+    <div className="achievement" role="status" aria-atomic="true">
+      <span className="achievement-icon">
+        <Icon aria-hidden="true" />
+      </span>
+      <div>
+        <small>
+          {level ? 'Level ' + level + ' unlocked!' : 'Achievement unlocked'}
+          {gain > 0 && ' · +' + gain + ' XP'}
+        </small>
+        {badges.map((badge) => (
+          <strong key={badge.icon}>{badge.title}</strong>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 // A cut-paper ridge, with the summit carrying the current level.
 function Summit() {

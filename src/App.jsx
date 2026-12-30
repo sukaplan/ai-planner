@@ -2,7 +2,7 @@ import Diagnostics from './features/profile/Diagnostics.jsx'
 import { repeatingWeek } from './lib/repeating.mjs'
 import { recordClient, clearClientLogs } from './services/clientLog.mjs'
 import { requestJSON } from './services/apiClient.mjs'
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useMemo } from 'react'
 import { HistoryEntry, NoteEditor } from './features/calendar/History.jsx'
 import { planningDates, startRecord } from './lib/planningDates.mjs'
 import {
@@ -43,10 +43,8 @@ import {
   progress,
   supportMode,
   localPlan,
-  tiny,
   flexibleDay,
   windowFor,
-  observe,
   recommendation,
 } from './lib/planner.mjs'
 import './styles/style.css'
@@ -57,24 +55,23 @@ import Workout from './features/goals/Workout.jsx'
 import { HelpMenu, HelpGuide } from './features/support/Help.jsx'
 import { exercises } from './features/support/exercises.mjs'
 import Reminder, { syncReminders } from './features/goals/Reminder.jsx'
-import { Meter, Checklist } from './features/goals/Goals.jsx'
-import {
-  displayGoal,
-  score,
-  workoutIntent,
-  occurs,
-  slots,
-} from './lib/routine.mjs'
+import { Meter, Checklist, TaskEditor } from './features/goals/Goals.jsx'
+import { displayGoal, score, workoutIntent, slots } from './lib/routine.mjs'
 import Week from './features/calendar/Week.jsx'
-import Progress from './features/progress/Progress.jsx'
-import { rewards, preserveWorkoutWeeks } from './lib/rewards.mjs'
+import Progress, { Achievement } from './features/progress/Progress.jsx'
+import {
+  rewards,
+  preserveWorkoutWeeks,
+  newAchievements,
+} from './lib/rewards.mjs'
 import {
   Shortcuts,
   Prepare,
   Level,
   DayTasks,
 } from './features/today/DayBook.jsx'
-import { tasksOn, stepDay } from './lib/schedule.mjs'
+import { deleteTask, editTask, taskDraft, learningFrom } from './lib/tasks.mjs'
+import { tasksOn, stepDay, entries } from './lib/schedule.mjs'
 import { requestPlan, aiMessage, replaceable } from './services/ai.mjs'
 import Replan from './features/goals/Replan.jsx'
 import './styles/theme.css'
@@ -158,9 +155,31 @@ export default function App() {
   const onPage = goals.filter((a) => tasksOn(a, day).length)
   const focus =
     onPage.find((a) => tasksOn(a, day).some((i) => !a.done[i])) || onPage[0]
-  const g = goals.find((a) => a.id === gid) || focus
+  // Keep a weekly edit anchored to its original occurrence across midnight.
+  const g =
+    (modal === 'edit' || modal === 'deleteTask') && draft.occurrence
+      ? displayGoal(
+          db.goals.find((a) => a.id === gid),
+          draft.occurrence,
+        )
+      : goals.find((a) => a.id === gid) || focus
   const weekly = goals.filter((a) => a.week)
-  const stats = rewards(db.goals)
+  const stats = useMemo(() => rewards(db.goals), [db.goals])
+  const previousStats = useRef(stats)
+  const [achievement, celebrate] = useState(null)
+  useEffect(() => {
+    const before = previousStats.current
+    previousStats.current = stats
+    const earned = newAchievements(before, stats)
+    if (earned && stats.steps > before.steps) celebrate(earned)
+    else if (stats.xp < before.xp) celebrate(null)
+  }, [stats])
+  useEffect(() => {
+    if (!achievement) return
+    const timer = setTimeout(() => celebrate(null), 3400)
+    return () => clearTimeout(timer)
+  }, [achievement])
+  const popup = achievement && <Achievement reward={achievement} />
   const viewDay = (k) => {
     setDay(k)
     setPage(0)
@@ -196,6 +215,12 @@ export default function App() {
     .slice()
     .sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time))
   const schedule = events.filter((e) => e.day === day)
+  const agendaItems =
+    page === 3
+      ? entries(day, db.goals, schedule).filter(
+          ({ event, goal, time }) => event || goal.week || time,
+        )
+      : []
   const sample = goals.some((a) => a.demo) || events.some((e) => e.demo)
   const period = windowFor(new Date().getHours())
   const predicted = recommendation(db.learning, period)
@@ -316,6 +341,11 @@ export default function App() {
     navigator.serviceWorker?.addEventListener('message', listen)
     return () => navigator.serviceWorker?.removeEventListener('message', listen)
   }, [])
+  function openTask(a, i) {
+    pick(a.id)
+    edit({ ...taskDraft(a, i), returnTo: modal })
+    show('edit')
+  }
   function toggle(a, i, checkedDay = day) {
     const completed = !a.done[i]
     const done = [...a.done]
@@ -331,9 +361,7 @@ export default function App() {
     const previous = db.recent || []
     const recent = previous.filter((x) => x.tag !== tag)
     if (completed && !a.demo) recent.push({ tag, period, small })
-    const learning = recent
-      .slice(-24)
-      .reduce((data, x) => observe(data, x.period, x.small, true), {})
+    const learning = learningFrom(recent)
     const { count, total } = score({ ...a, done })
     save((old) => ({
       ...old,
@@ -366,28 +394,18 @@ export default function App() {
         ),
       )
       const gain = after.xp - stats.xp
-      const badge = after.badges.find(
-        (b, i) => b.earned && !stats.badges[i].earned,
-      )
       const message =
-        after.level > stats.level
-          ? 'Level ' + after.level + ' unlocked!'
-          : count === total
-            ? a.week
-              ? 'Weekly target reached!'
-              : 'Goal complete!'
-            : badge
-              ? badge.title + ' badge!'
-              : count + ' of ' + total + ' complete'
+        count === total
+          ? a.week
+            ? 'Weekly target reached!'
+            : 'Goal complete!'
+          : count + ' of ' + total + ' complete'
       notify(
         <span className="reward-note" key={after.xp}>
           <Trophy />
           <span>
             {gain > 0 ? '+' + gain + ' XP · ' : ''}
             {message}
-            {badge && (count === total || after.level > stats.level) && (
-              <small>{badge.title} badge earned</small>
-            )}
           </span>
         </span>,
       )
@@ -430,6 +448,7 @@ export default function App() {
       ai,
       startedOn: old?.startedOn || workout.startedOn,
     })
+    if (old?.taskOptions) a.taskOptions = old.taskOptions
     if (old?.adjustments) a.adjustments = old.adjustments
     if (week.end) a.window = { kind: 'range', day: week.start, end: week.end }
     save((prev) => ({
@@ -770,22 +789,16 @@ export default function App() {
           </button>
         )}
       </div>
-      {weekly
-        .filter((a) => occurs(a.week, day))
-        .map((a) => (
-          <button key={a.id} className="event" onClick={() => openGoal(a)}>
-            <span>{timeLabel(a.week.time)}</span>
-            <i className="line c2" />
-            <strong>{a.steps[a.dates.indexOf(day)]?.[0]}</strong>
-            {a.history?.[day] ? <Check /> : <ChevronRight />}
-          </button>
-        ))}
-      {schedule.map((e, i) => (
-        <button className="event" key={e.id} onClick={() => eventForm(e)}>
-          <span>{timeLabel(e.time)}</span>
-          <i className={'line c' + (i % 3)} />
-          <strong>{e.title}</strong>
-          <ChevronRight />
+      {agendaItems.map(({ event, goal, i, time, action, done }, index) => (
+        <button
+          key={event ? event.id : goal.id + ':' + i}
+          className="event"
+          onClick={() => (event ? eventForm(event) : openGoal(goal))}
+        >
+          <span>{timeLabel(time)}</span>
+          <i className={'line c' + (event ? index % 3 : 2)} />
+          <strong>{event ? event.title : action}</strong>
+          {done ? <Check /> : <ChevronRight />}
         </button>
       ))}
       {!schedule.length && (
@@ -1113,6 +1126,7 @@ export default function App() {
                       eventForm,
                       timeLabel,
                     }}
+                    onEdit={openTask}
                     openAI={(a) => openGoal(a, 'replan')}
                     events={schedule}
                   />
@@ -1235,13 +1249,15 @@ export default function App() {
           </>
         )}
       </main>
-      {note && !modal && (
+      {!modal && popup}
+      {note && !modal && !achievement && (
         <div className="toast" role="status">
           {note}
         </div>
       )}
       {modal && (
         <Sheet close={close} key={modal}>
+          {popup}
           {modal === 'record' && (
             <NoteEditor
               record={draft}
@@ -1498,7 +1514,7 @@ export default function App() {
                 </button>
               </h2>
               <Meter goal={g} />
-              {note && (
+              {note && !achievement && (
                 <div className="toast" role="status">
                   {note}
                 </div>
@@ -1506,19 +1522,7 @@ export default function App() {
               <Checklist
                 goal={g}
                 onToggle={toggle}
-                onEdit={
-                  g.archived
-                    ? undefined
-                    : (a, i) => {
-                        edit({
-                          title: a.steps[i][0],
-                          minutes: a.steps[i][1],
-                          index: i,
-                          day: stepDay(a, i),
-                        })
-                        show('edit')
-                      }
-                }
+                onEdit={g.archived ? undefined : openTask}
               />
               {replaceable(g).length > 0 && (
                 <button className="option" onClick={() => show('replan')}>
@@ -1573,7 +1577,7 @@ export default function App() {
               {g.startedOn && (
                 <p>Started {fmt(g.startedOn, { dateStyle: 'medium' })}</p>
               )}
-              {g.done.includes(false) && (
+              {slots(g).some((i) => !g.done[i]) && (
                 <button className="option" onClick={() => openGoal(g, 'stuck')}>
                   <Sparkles />
                   I’m stuck
@@ -1613,70 +1617,48 @@ export default function App() {
             </form>
           )}
           {modal === 'edit' && g && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (!draft.title.trim()) return
-
-                const adjustments = { ...g.adjustments }
-                delete adjustments[g.dates?.[draft.index] || draft.index]
-                update(g, {
-                  adjustments,
-                  ...(!g.week && draft.day
-                    ? {
-                        scheduled: { ...g.scheduled, [draft.index]: draft.day },
-                      }
-                    : {}),
-                  steps: g.steps.map((s, i) =>
-                    draft.index === i
-                      ? [
-                          draft.title,
-                          +draft.minutes,
-                          draft.title === s[0] ? s[2] : tiny(draft.title),
-                        ]
-                      : s,
-                  ),
-                })
-                show('detail')
+            <TaskEditor
+              goal={g}
+              draft={draft}
+              edit={edit}
+              onSave={() => {
+                update(g, editTask(g, draft))
+                show(draft.returnTo)
+                if (!draft.returnTo) notify('Plan updated')
               }}
-            >
-              <h2>Edit step</h2>
-              {!g.week && (
-                <label>
-                  Task date
-                  <input
-                    type="date"
-                    required
-                    value={draft.day || stepDay(g, draft.index)}
-                    onChange={(e) => edit({ ...draft, day: e.target.value })}
-                  />
-                </label>
-              )}
-              {g.week && (
-                <p>This changes the session for this weekday every week.</p>
-              )}
-              <label>
-                Action
-                <input
-                  required
-                  value={draft.title}
-                  maxLength={180}
-                  onChange={(e) => edit({ ...draft, title: e.target.value })}
-                />
-              </label>
-              <label>
-                Minutes
-                <input
-                  type="number"
-                  min="1"
-                  max="180"
-                  required
-                  value={draft.minutes}
-                  onChange={(e) => edit({ ...draft, minutes: e.target.value })}
-                />
-              </label>
-              <button className="primary">Save step</button>
-            </form>
+              onDelete={() => show('deleteTask')}
+            />
+          )}
+          {modal === 'deleteTask' && g && (
+            <>
+              <h2>Delete this task?</h2>
+              <p>
+                {g.adjustments?.[g.dates?.[draft.index] || draft.index]
+                  ?.action || g.steps[draft.index][0]}
+              </p>
+              <p>
+                {g.week
+                  ? 'Only this date will be removed.' +
+                    ' ' +
+                    fmt(g.dates[draft.index])
+                  : g.steps.length === 1
+                    ? 'This is the last task. Its goal will also be removed.'
+                    : 'The other tasks will keep their dates.'}{' '}
+                XP will be recalculated.
+              </p>
+              <button
+                className="primary task-delete"
+                onClick={() => {
+                  const date = stepDay(g, draft.index)
+                  save((old) => deleteTask(old, g.id, draft.index, date, now))
+                  close()
+                  notify('Task deleted')
+                }}
+              >
+                Delete task
+              </button>
+              <button onClick={() => show('edit')}>Cancel</button>
+            </>
           )}
           {modal === 'delete' && g && (
             <>

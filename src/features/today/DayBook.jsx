@@ -14,16 +14,19 @@ import {
   Star,
   Sun,
   CalendarPlus,
+  Flag,
+  Repeat2,
+  Pencil,
   Plus,
   Sparkles,
 } from 'lucide-react'
 import { fmt, id, goal, localPlan, shift, tiny } from '../../lib/planner.mjs'
 import { activities } from '../../lib/routine.mjs'
-import { tasksOn } from '../../lib/schedule.mjs'
+import { dayGroups } from '../../lib/schedule.mjs'
 import { aiMessage, requestPlan, replaceable } from '../../services/ai.mjs'
 import './daybook.css'
 import { planningDates } from '../../lib/planningDates.mjs'
-import { today } from '../../lib/dates.mjs'
+import { today, slotLabel } from '../../lib/dates.mjs'
 
 const presets = [
   ['Health', 'Weekly workouts', Dumbbell, 'Weekly workouts'],
@@ -33,7 +36,13 @@ const presets = [
   ['Creativity', 'Practice drawing', Palette, 'Practice drawing'],
   ['Finances', 'Plan a monthly budget', Wallet, 'Monthly budget'],
 ]
-export function Shortcuts({ priorities = [], expanded, onExpand, start, disabled }) {
+export function Shortcuts({
+  priorities = [],
+  expanded,
+  onExpand,
+  start,
+  disabled,
+}) {
   const selected = [...new Set(priorities)]
     .map((area) => presets.find(([category]) => category === area))
     .filter(Boolean)
@@ -240,7 +249,11 @@ export function Prepare({
           {preset.category}
         </div>
         <h1>Plan your goal</h1>
-        {dates.startedOn && <p>Started {fmt(dates.startedOn)}. New tasks begin {fmt(start)}.</p>}
+        {dates.startedOn && (
+          <p>
+            Started {fmt(dates.startedOn)}. New tasks begin {fmt(start)}.
+          </p>
+        )}
         {isLanguage && (
           <div className="prep-language">
             <label>
@@ -418,12 +431,92 @@ export function Level({ stats, open }) {
   )
 }
 
+function TaskGroup({ group, toggle, onEdit, openGoal, openAI }) {
+  const { goal, steps, done } = group
+  const Icon = goal.week ? Repeat2 : Flag
+  return (
+    <section className="task-group" aria-label={goal.title}>
+      <h3>
+        <button
+          className="task-heading"
+          aria-label={'View plan for ' + goal.title}
+          onClick={() => openGoal(goal)}
+        >
+          <span className="task-icon">
+            <Icon />
+          </span>
+          <span className="task-title">{goal.title}</span>
+          <span className="task-count">
+            {done} / {steps.length}
+          </span>
+          <ChevronRight />
+        </button>
+      </h3>
+      {steps.map(({ i, time }) => {
+        const adjusted = goal.adjustments?.[goal.dates?.[i] || i]
+        const text = adjusted?.action || goal.steps[i][0]
+        const minutes = adjusted?.minutes || goal.steps[i][1]
+        const activity = activities[goal.week?.kinds?.[i]]
+        return (
+          <div
+            key={i}
+            className={'task-line ' + (goal.done[i] ? 'checked' : '')}
+          >
+            <label>
+              <input
+                type="checkbox"
+                checked={goal.done[i]}
+                aria-label={text}
+                onChange={() => toggle(goal, i)}
+              />
+              <span className="mark">{goal.done[i] && <Check />}</span>
+              <span>
+                {text}
+                <small>
+                  {[slotLabel(time, minutes), activity, minutes + ' ' + 'min']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+                {adjusted && <small>{adjusted.cue}</small>}
+              </span>
+            </label>
+            <span className="points">
+              {goal.done[i] ? <Star fill="currentColor" /> : '+10 XP'}
+            </span>
+            {!goal.archived && (
+              <button
+                className="task-edit"
+                aria-label={'Edit ' + text}
+                onClick={() => onEdit(goal, i)}
+              >
+                <Pencil />
+              </button>
+            )}
+          </div>
+        )
+      })}
+      {(goal.offerAI || goal.aiError) &&
+        !goal.ai &&
+        replaceable(goal).length > 0 && (
+          <div className="local-source">
+            <span>{goal.aiError ? aiMessage(goal.aiError) : 'Local plan'}</span>
+            <button type="button" onClick={() => openAI(goal)}>
+              <Sparkles />
+              Plan with AI
+            </button>
+          </div>
+        )}
+    </section>
+  )
+}
+
 export function DayTasks({
   dayRecords = [],
   goals,
   day,
   now,
   toggle,
+  onEdit,
   openGoal,
   openAI,
   viewWeek,
@@ -431,8 +524,9 @@ export function DayTasks({
   eventForm,
   timeLabel,
 }) {
-  const rows = goals.flatMap((a) => tasksOn(a, day).map((i) => ({ a, i })))
-  const done = rows.filter(({ a, i }) => a.done[i]).length
+  const groups = dayGroups(goals, day)
+  const total = groups.reduce((sum, group) => sum + group.steps.length, 0)
+  const done = groups.reduce((sum, group) => sum + group.done, 0)
   return (
     <>
       <section className="day-list panel">
@@ -444,7 +538,7 @@ export function DayTasks({
           </button>
         </div>
         {dayRecords}
-        {rows.length > 0 ? (
+        {total > 0 ? (
           <>
             <div className="daily-status">
               <span
@@ -452,70 +546,21 @@ export function DayTasks({
                 aria-label="Daily tasks"
                 aria-valuenow={done}
                 aria-valuemin={0}
-                aria-valuemax={rows.length}
+                aria-valuemax={total}
               >
-                <i style={{ width: (done / rows.length) * 100 + '%' }} />
+                <i style={{ width: (done / total) * 100 + '%' }} />
               </span>
               <b>
-                {done} / {rows.length} done
+                {done} / {total} done
               </b>
             </div>
-            {rows.map(({ a, i }, index) => {
-              const adjusted = a.adjustments?.[a.dates?.[i] || i]
-              const text = adjusted?.action || a.steps[i][0]
-              return (
-                <React.Fragment key={a.id + ':' + i}>
-                  <div className={'task-line ' + (a.done[i] ? 'checked' : '')}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={a.done[i]}
-                        aria-label={text}
-                        onChange={() => toggle(a, i)}
-                      />
-                      <span className="mark">{a.done[i] && <Check />}</span>
-                      <span>
-                        {text}
-                        <small>
-                          {a.week
-                            ? timeLabel(a.week.time) +
-                              ' · ' +
-                              (activities[a.week.kinds[i]] || a.title)
-                            : a.title}{' '}
-                          · {adjusted?.minutes || a.steps[i][1]} min
-                        </small>
-                        {adjusted && <small>{adjusted.cue}</small>}
-                      </span>
-                    </label>
-                    <button
-                      title="View plan"
-                      aria-label={'View plan for ' + a.title}
-                      onClick={() => openGoal(a)}
-                    >
-                      <span className="points">
-                        {a.done[i] ? <Star fill="currentColor" /> : '+10 XP'}
-                      </span>
-                      <ChevronRight />
-                    </button>
-                  </div>
-                  {rows[index - 1]?.a !== a &&
-                    (a.offerAI || a.aiError) &&
-                    !a.ai &&
-                    replaceable(a).length > 0 && (
-                      <div className="local-source">
-                        <span>
-                          {a.aiError ? aiMessage(a.aiError) : 'Local plan'}
-                        </span>
-                        <button type="button" onClick={() => openAI(a)}>
-                          <Sparkles />
-                          Plan with AI
-                        </button>
-                      </div>
-                    )}
-                </React.Fragment>
-              )
-            })}
-            {done === rows.length && (
+            {groups.map((group) => (
+              <TaskGroup
+                key={group.goal.id}
+                {...{ group, toggle, onEdit, openGoal, openAI }}
+              />
+            ))}
+            {done === total && (
               <div className="day-won">
                 <Star />
                 All {done === 1 ? 'done for the day' : done + ' tasks complete'}

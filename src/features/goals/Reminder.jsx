@@ -1,3 +1,4 @@
+import { reminderPlan } from '../../lib/reminderPlan.mjs'
 import { requestJSON } from '../../services/apiClient.mjs'
 import React, { useState, useEffect } from 'react'
 import { Bell } from 'lucide-react'
@@ -39,16 +40,7 @@ async function update(goals, enable) {
         !g.paused &&
         (!g.week.end || g.week.end >= today),
     )
-    .map(({ week: { start, end, time, days }, history }) => ({
-      start,
-      end,
-      time,
-      days,
-      skip: Object.keys(history || {})
-        .filter((d) => d >= today && history[d])
-        .sort()
-        .slice(0, 30),
-    }))
+    .map((goal) => reminderPlan(goal, today))
   if (!plans.length) {
     if (!token) return
     await request(token, 'DELETE')
@@ -182,10 +174,8 @@ export default function Reminder({ goal, onChange }) {
               : on && problem
                 ? tip
                 : on
-                  ? 'On for this device, 15 minutes before ' +
-                    goal.week.time +
-                    '. The planner server must stay awake.'
-                  : '15 minutes before each workout. The server saves your schedule, time zone, subscription and dates to skip for completed sessions.')}
+                  ? 'On for this device, 15 minutes before each timed workout. The planner server must stay awake.'
+                  : '15 minutes before each workout. The server saves your schedule, time zone, subscription and date-specific times and dates to skip.')}
       </p>
       {on && problem && supported && !blocked && (
         <button type="button" disabled={busy} onClick={() => toggle(true)}>

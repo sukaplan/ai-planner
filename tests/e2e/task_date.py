@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page = browser.new_page(service_workers='block')
     page.goto(os.getenv('PLANNER_TEST_URL', 'http://localhost:3000'))
     page.evaluate("""() => localStorage.setItem('goodenough-v1', JSON.stringify({
-      last:'2027-02-01',profile:{areas:[],help:'stuck'},
+      ai:false,last:'2027-02-01',profile:{areas:[],help:'stuck'},
       stats:{small:0,regular:0,restarts:0},events:[],goals:[{
         id:'date-test',title:'Test project',day:'2027-02-01',
         window:{kind:'range',day:'2027-02-01',end:'2027-02-03'},

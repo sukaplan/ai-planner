@@ -33,9 +33,13 @@ Today shows only the selected day’s tasks and appointments. Quick start shows 
 
 Week shows Monday through Sunday. Tap a day to open it, check off a step in place or use the plus button for an appointment. Calendar offers a month view. Open Progress to see all goals, including ones with no activity due today. Tap a goal to review its full plan, edit it or set workout reminders.
 
+Use the pencil beside a task in Today or its plan checklist to set a start time, clear it, or delete it with confirmation. The start time and duration define the slot. Today groups subtasks under their main task in the same order as Progress. Each group shows the steps scheduled for the selected day, with timed steps first. Checking off a step updates the count and keeps it in place. Tap the heading to open the full plan.
+
+Deleting the last task removes its nonrecurring goal. Weekly time edits and deletions affect only the selected date. If you enabled workout reminders, moving a session changes its alert and clearing its time or deleting it skips the alert. Ordinary tasks do not send notifications.
+
 ## Goals and progress
 
-Each step earns 10 XP. Finishing a goal or a seven-day workout cycle adds 25 XP. Levels take 100 XP each. The six badges recognize progress including adapting a difficult step. There is no streak penalty for time away. Undoing a check reverses its rewards, and deleting a goal removes its XP. Workout cycles begin on the date chosen when setting up the routine, so a cycle may span two calendar weeks.
+Each step earns 10 XP. Finishing a goal or a seven-day workout cycle adds 25 XP. Levels take 100 XP each. The six badges recognize progress including adapting a difficult step. A brief popup announces new badges and levels, with animation disabled under Reduce Motion. There is no streak penalty for time away. Undoing a check reverses its rewards, and deleting a goal removes its XP. Workout cycles begin on the date chosen when setting up the routine, so a cycle may span two calendar weeks.
 
 Enter a goal or choose Weekly workouts on Today. Review the mix of strength sessions, walks and yoga. Choose any days you’d prefer to keep free and set a local time. The scheduler favors open days and avoids events within 45 minutes of the session when possible. Change a day to move or swap sessions before saving. The week repeats from its start date. A plan with an end date stops there.
 

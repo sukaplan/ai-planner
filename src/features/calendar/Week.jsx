@@ -1,4 +1,4 @@
-import { contains } from '../../lib/dates.mjs'
+import { contains, slotLabel, timeLabel } from '../../lib/dates.mjs'
 import { HistoryEntry } from './History.jsx'
 import React from 'react'
 import {
@@ -10,8 +10,8 @@ import {
   Plus,
 } from 'lucide-react'
 import { fmt, shift } from '../../lib/planner.mjs'
-import { displayGoal, weekday, activities } from '../../lib/routine.mjs'
-import { tasksOn } from '../../lib/schedule.mjs'
+import { weekday, activities } from '../../lib/routine.mjs'
+import { entries } from '../../lib/schedule.mjs'
 import './week.css'
 
 const dayName = (k) => fmt(k, { weekday: 'long' })
@@ -31,34 +31,6 @@ function duration(min) {
   if (min < 60) return min + ' min'
   return Math.floor(min / 60) + 'h' + (min % 60 ? ' ' + (min % 60) + 'm' : '')
 }
-function time(value) {
-  if (!value) return 'All day'
-  const h = Number(value.slice(0, 2))
-  return (h % 12 || 12) + value.slice(2) + (h < 12 ? ' AM' : ' PM')
-}
-
-function entries(k, goals, events) {
-  const items = events
-    .filter((e) => e.day === k)
-    .map((event) => ({ event, order: event.time || '' }))
-  for (const raw of goals) {
-    const goal = displayGoal(raw, k)
-    for (const i of tasksOn(goal, k)) {
-      const [action, minutes] = goal.steps[i]
-      const adjusted = goal.adjustments?.[goal.dates?.[i] || i]
-      items.push({
-        goal,
-        i,
-        action: adjusted?.action || action,
-        minutes: adjusted?.minutes || minutes,
-        done: goal.done[i],
-        order: goal.week?.time || '24:00',
-      })
-    }
-  }
-  return items.sort((a, b) => a.order.localeCompare(b.order))
-}
-
 export default function Week({
   day,
   setDay,
@@ -167,7 +139,7 @@ export default function Week({
                     open={openRecord}
                   />
                 ))}
-                {items.map(({ event, goal, i, action, minutes, done }) =>
+                {items.map(({ event, goal, i, action, minutes, done, time }) =>
                   event ? (
                     <button
                       key={'event' + event.id}
@@ -179,7 +151,7 @@ export default function Week({
                     >
                       <CalendarDays />
                       <span>{event.title}</span>
-                      <small>{time(event.time)}</small>
+                      <small>{timeLabel(event.time)}</small>
                     </button>
                   ) : (
                     <div key={goal.id + ':' + i} className="wk-step">
@@ -202,15 +174,13 @@ export default function Week({
                         <span>
                           <span>{action}</span>
                           <small>
-                            {goal.week
-                              ? [
-                                  time(goal.week.time),
-                                  activities[goal.week.kinds?.[i]],
-                                  goal.title,
-                                ]
-                                  .filter(Boolean)
-                                  .join(' · ')
-                              : goal.title}
+                            {[
+                              slotLabel(time, minutes),
+                              activities[goal.week?.kinds?.[i]],
+                              goal.title,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                           </small>
                         </span>
                         {minutes > 0 && <small>{duration(minutes)}</small>}

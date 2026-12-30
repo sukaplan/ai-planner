@@ -14,7 +14,8 @@ export function preserveWorkoutWeeks(old, week, now) {
   const offset = (weekday(now) - weekday(old.week.start) + 7) % 7
   const start = shift(now, -offset)
   const dates = datesFor(old.week, now).filter(
-    (d) => !old.week.end || d <= old.week.end,
+    (d) =>
+      (!old.week.end || d <= old.week.end) && !old.taskOptions?.[d]?.deleted,
   )
   const alreadyEarned = dates.length && dates.every((d) => old.history?.[d])
   const through = shift(start, alreadyEarned ? 6 : -1)
@@ -70,7 +71,7 @@ export function rewards(goals = []) {
       // Check the bonus only on one designated date per cycle. Include just
       // the scheduled sessions inside the plan, even in a short final week.
       const dates = datesFor(routine, day).filter(
-        (d) => !week.end || d <= week.end,
+        (d) => (!week.end || d <= week.end) && !goal.taskOptions?.[d]?.deleted,
       )
       if (day === dates[0] && dates.every((d) => history[d])) finishedWeeks++
     }
@@ -124,4 +125,14 @@ export function rewards(goals = []) {
       },
     ],
   }
+}
+
+// Reward snapshots include all plans. A single check can unlock several badges.
+export function newAchievements(before, after) {
+  const badges = after.badges.filter(
+    (badge, i) => badge.earned && !before.badges[i].earned,
+  )
+  const level = after.level > before.level ? after.level : null
+  if (!badges.length && !level) return null
+  return { badges, level, gain: after.xp - before.xp }
 }
